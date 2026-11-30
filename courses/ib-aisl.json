@@ -1,0 +1,111 @@
+{
+ "id": "ib-aisl-preview",
+ "draft": "This is a preview with sample skills, so the page can be tried out. The real AI SL skill list is coming soon. Don’t start using it yet: progress made here won’t carry over.",
+ "title": "IB Maths AI SL",
+ "appTitle": "AI SL retrieval practice",
+ "locale": "en-NZ",
+ "settings": {
+  "sessionSize": 4,
+  "freshShare": 0.25,
+  "decentGap": [
+   3,
+   5
+  ],
+  "mixCooldown": 5,
+  "tierWeights": {
+   "1": 3,
+   "2": 2,
+   "3": 1
+  },
+  "spotCheckDays": 21
+ },
+ "tiers": {
+  "1": "Core",
+  "2": "Standard",
+  "3": "Extension"
+ },
+ "text": {
+  "doOne": "Do at least one question for each skill, from the practice sheets or past papers, and tick every one you do."
+ },
+ "topics": [
+  {
+   "id": "num",
+   "name": "Number and algebra"
+  },
+  {
+   "id": "fun",
+   "name": "Functions"
+  },
+  {
+   "id": "geo",
+   "name": "Geometry and trigonometry"
+  },
+  {
+   "id": "sta",
+   "name": "Statistics and probability"
+  },
+  {
+   "id": "cal",
+   "name": "Calculus"
+  }
+ ],
+ "skills": [
+  {
+   "id": "demo-sf",
+   "name": "Standard form and rounding (sample)",
+   "topic": "num",
+   "tier": 1,
+   "can": "Write numbers in standard form, round to 3 s.f., find percentage error."
+  },
+  {
+   "id": "demo-arith",
+   "name": "Arithmetic sequences (sample)",
+   "topic": "num",
+   "tier": 1,
+   "can": "Find terms and sums; model a situation with an arithmetic sequence."
+  },
+  {
+   "id": "demo-lines",
+   "name": "Straight lines (sample)",
+   "topic": "fun",
+   "tier": 1,
+   "can": "Gradient, equation of a line, parallel and perpendicular lines."
+  },
+  {
+   "id": "demo-models",
+   "name": "Choosing a model (sample)",
+   "topic": "fun",
+   "tier": 2,
+   "can": "Fit linear, quadratic or exponential models with the GDC and interpret them."
+  },
+  {
+   "id": "demo-trig",
+   "name": "Right-angled and non-right trig (sample)",
+   "topic": "geo",
+   "tier": 1,
+   "can": "Sine rule, cosine rule, area of a triangle, angles of elevation."
+  },
+  {
+   "id": "demo-stats",
+   "name": "Summary statistics (sample)",
+   "topic": "sta",
+   "tier": 1,
+   "can": "Mean, median, quartiles and standard deviation with the GDC; box plots and outliers."
+  },
+  {
+   "id": "demo-prob",
+   "name": "Probability with diagrams (sample)",
+   "topic": "sta",
+   "tier": 2,
+   "can": "Venn diagrams, tree diagrams and sample spaces."
+  },
+  {
+   "id": "demo-diff",
+   "name": "Derivatives and tangents (sample)",
+   "topic": "cal",
+   "tier": 2,
+   "can": "Differentiate polynomials and find the equation of a tangent.",
+   "locked": true
+  }
+ ]
+}
