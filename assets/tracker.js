@@ -69,6 +69,16 @@ var TEXT = Object.assign({
   markLink: 'Mark scheme'
 }, COURSE.text || {});
 // Kinds of practice a student can pick when they log "something else".
+// Slips a student can tick when they rate a skill (feature 3). A course can replace the list.
+var SLIPS = COURSE.slips || [
+  { id: 'sf', label: 'Rounding or accuracy (3 s.f.)', short: '3 s.f. / accuracy' },
+  { id: 'units', label: 'Units', short: 'units' },
+  { id: 'misread', label: 'Misread the question', short: 'misread the question' },
+  { id: 'calc', label: 'Calculator', short: 'calculator' },
+  { id: 'notation', label: 'Working or notation', short: 'working or notation' },
+  { id: 'method', label: 'Method', short: 'method' }
+];
+var SLIP = {}; SLIPS.forEach(function (x) { SLIP[x.id] = x; });
 var PRACTICE_TYPES = COURSE.practiceTypes || ['Another past paper question', 'Class work', 'Homework', 'Worksheet or textbook', 'Online practice site', 'Something else'];
 // Optional: keep questions from the newest papers back until nearer the exam.
 // COURSE.recent = { label, showFrom: 'YYYY-MM-DD' }; refs flagged "recent": true stay hidden until then,
@@ -78,7 +88,7 @@ var RECENT = COURSE.recent || null;
 // same id picks up where the old one left off. When this changes, returning students see a short
 // "updated, your progress has carried over" note listing WHATS_NEW.
 var ENGINE_VERSION = '2026-11-30', VERSION_LABEL = '30 Nov 2026 (site)';
-var WHATS_NEW = COURSE.whatsNew || 'Your tracker now knows your class: it switches skills on as your class is taught them, and shows your coming test dates.';
+var WHATS_NEW = COURSE.whatsNew || 'Your tracker now lives on a web page and knows your class: skills switch on as your class is taught them, and your test dates show. New: Ask my AI for practice questions, tick slips (like 3 s.f. or units), record your marks, and a clearer Show my teacher page.';
 var PAPERS = COURSE.papers || {};   // optional: { "<paper key>": { qp: url, ms: url } }, referenced by a ref's "paper" field
 var SK = {}; COURSE.skills.forEach(function (s) { SK[s.id] = s; });
 var TOPIC = {}; COURSE.topics.forEach(function (t) { TOPIC[t.id] = t; });
@@ -157,6 +167,8 @@ function normItem(it) {
   }
   if (!Array.isArray(it.refs)) it.refs = [];
   if (it.other === undefined) it.other = null;
+  if (!Array.isArray(it.slips)) it.slips = [];
+  if (!it.marks || typeof it.marks !== 'object') it.marks = {};
   return it;
 }
 
@@ -213,7 +225,7 @@ function nextItem(items, target) {
   var due = act.filter(function (s) { return S(s.id).st === 'review' && S(s.id).due <= n; }).sort(function (a, b) {
     return (urgent(b.id) - urgent(a.id)) || (S(a.id).due - S(b.id).due) || (a.tier - b.tier);
   });
-  var make = function (s, why) { return { id: s.id, why: why, prev: S(s.id).last ? S(s.id).last.r : null, refs: [], other: null, last: null, rating: null }; };
+  var make = function (s, why) { return { id: s.id, why: why, prev: S(s.id).last ? S(s.id).last.r : null, refs: [], other: null, last: null, rating: null, slips: [], marks: {} }; };
   var pool = act.filter(function (s) { return S(s.id).st === 'pool'; });
   var fresh = items.filter(function (it) { return it.why === 'next' || it.why === 'mix'; }).length;
   var reviews = items.filter(function (it) { return it.why === 'due'; }).length;
@@ -255,7 +267,7 @@ function finishSession() {
     if (it.rating) { s.last = { n: n, r: it.rating, at: at }; s.n = (s.n || 0) + 1; counts[it.rating]++; }
     else counts.skipped++;
   });
-  state.log.push({ n: n, at: at, started: cur.startedAt, items: cur.items.map(function (it) { return { id: it.id, why: it.why, r: it.rating, refs: it.refs.slice(), other: copyOther(it.other) }; }) });
+  state.log.push({ n: n, at: at, started: cur.startedAt, items: cur.items.map(function (it) { return { id: it.id, why: it.why, r: it.rating, refs: it.refs.slice(), other: copyOther(it.other), slips: (it.slips || []).slice(), marks: copyMarks(it) }; }) });
   state.session = n + 1;
   state.current = null;
   save();
@@ -271,11 +283,31 @@ function logPractice(id, r, what) {
   else if (r === 'soon') { s.st = 'review'; s.due = base + randInt(CFG.decentGap[0], CFG.decentGap[1]); }
   else { s.st = 'pool'; s.due = null; s.q = maxQ() + 1; }
   s.last = { n: base, r: r, at: at }; s.n = (s.n || 0) + 1;
-  state.log.push({ n: base, at: at, extra: true, items: [{ id: id, why: 'logged', r: r, refs: (what.refs || []).slice(), other: copyOther(what.other) }] });
+  state.log.push({ n: base, at: at, extra: true, items: [{ id: id, why: 'logged', r: r, refs: (what.refs || []).slice(), other: copyOther(what.other), slips: (what.slips || []).slice(), marks: copyMarks(what) }] });
   save();
   return state.log.length - 1;
 }
-function copyOther(o) { return o ? { cat: o.cat || '', text: (o.text || '').trim(), n: Math.max(1, +o.n || 1) } : null; }
+function copyOther(o) {
+  if (!o) return null;
+  var c = { cat: o.cat || '', text: (o.text || '').trim(), n: Math.max(1, +o.n || 1) };
+  if (isNum(o.mk) && +o.of > 0) { c.mk = +o.mk; c.of = +o.of; }
+  return c;
+}
+// Marks kept only for questions still ticked, and only where a score was typed: { questionId: { s, of } }.
+function copyMarks(it) {
+  var m = {}, src = it.marks || {};
+  (it.refs || []).forEach(function (r) { var x = src[r]; if (x && isNum(x.s) && +x.of > 0) m[r] = { s: +x.s, of: +x.of }; });
+  return m;
+}
+function isNum(v) { return v !== '' && v != null && isFinite(+v); }
+// Marks scored and available across what's ticked on a card or log entry (feature 4).
+function markTotals(it) {
+  var s = 0, of = 0;
+  (it.refs || []).forEach(function (r) { var x = (it.marks || {})[r]; if (x && isNum(x.s) && +x.of > 0) { s += +x.s; of += +x.of; } });
+  if (it.other && isNum(it.other.mk) && +it.other.of > 0) { s += +it.other.mk; of += +it.other.of; }
+  return of ? { s: s, of: of, pct: s / of } : null;
+}
+function suggestRating(t) { return !t ? null : t.pct < 0.5 ? 'again' : t.pct >= 0.85 ? 'good' : 'soon'; }
 function sessionsOnly() { return state.log.filter(function (l) { return !l.extra; }); }
 // Switch skills on or off. Progress is never lost by switching off.
 // Switching on one skill or one topic means "just taught": unpractised skills come up next session.
@@ -420,6 +452,9 @@ function refLinks(r) {
 /* ---------- What was practised ---------- */
 function otherText(o) { return (o.cat || 'Other practice') + (o.text ? ': ' + o.text : '') + ((o.n || 1) > 1 ? ' (×' + o.n + ')' : ''); }
 function whatText(it) { var a = (it.refs || []).slice(); if (it.other) a.push(otherText(it.other)); return a.join('; '); }
+function marksText(it) { var t = markTotals(it); return t ? t.s + '/' + t.of + ' marks' : ''; }
+function slipsText(it) { return (it.slips || []).map(function (x) { return SLIP[x] ? SLIP[x].short || SLIP[x].label : x; }).join(', '); }
+function extraText(it) { var a = []; if (marksText(it)) a.push(marksText(it)); if (slipsText(it)) a.push('slips: ' + slipsText(it)); return a.join('; '); }
 function qCount(it) { return (it.refs ? it.refs.length : 0) + (it.other ? Math.max(1, +it.other.n || 1) : 0); }
 function fmtShort(iso) { return new Date(iso).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' }); }
 // Questions from the tracker's list that this student has already ticked for a skill: { questionId: date last done }.
@@ -457,17 +492,97 @@ function pickerHTML(sk, sel, scope, key) {
   var html = list.map(function (r, i) {
     var on = sel.refs.indexOf(r.id) > -1;
     var extra = (r.id === sugId && !on ? '<span class="sug">Try this one</span>' : '') + (done[r.id] ? '<span class="done-before">Done ' + esc(fmtShort(done[r.id])) + '</span>' : '');
-    return '<li>' + refItem(r, on, attr, 'pk-' + scope + '-' + key + '-' + i, extra) + (tipAt === r.id ? spreadTip() : '') + '</li>';
+    return '<li>' + refItem(r, on, attr, 'pk-' + scope + '-' + key + '-' + i, extra) + (on ? marksBox(r, sel, attr, 'mk-' + scope + '-' + key + '-' + i) : '') + (tipAt === r.id ? spreadTip() : '') + '</li>';
   }).join('');
   var o = sel.other;
   html += '<li><button type="button" class="ref other" data-action="pick" ' + attr + ' data-ref="other" aria-pressed="' + !!o + '" data-key="pk-' + scope + '-' + key + '-o"><span class="tick" aria-hidden="true"></span><span class="line1">' + esc(TEXT.otherQuestion) + '</span></button>' +
     (o ? '<div class="other-form">' +
       '<label><span>Type of practice</span><select data-action="otherfield" data-f="cat" ' + attr + '><option value="">Choose…</option>' + PRACTICE_TYPES.map(function (c) { return '<option' + (o.cat === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label>' +
       '<label class="wide"><span>What you did</span><input type="text" maxlength="140" placeholder="' + esc(TEXT.otherPlaceholder) + '" value="' + esc(o.text) + '" data-action="otherfield" data-f="text" ' + attr + '></label>' +
-      '<label class="num"><span>Questions</span><input type="number" min="1" max="50" value="' + (o.n || 1) + '" data-action="otherfield" data-f="n" ' + attr + '></label></div>' : '') +
+      '<label class="num"><span>Questions</span><input type="number" min="1" max="50" value="' + (o.n || 1) + '" data-action="otherfield" data-f="n" ' + attr + '></label>' +
+      '<label class="num"><span>Marks <small>(optional)</small></span><input type="number" min="0" max="999" inputmode="numeric" value="' + (isNum(o.mk) ? esc(o.mk) : '') + '" data-action="otherfield" data-f="mk" ' + attr + '></label>' +
+      '<label class="num"><span>Out of</span><input type="number" min="1" max="999" inputmode="numeric" value="' + (+o.of > 0 ? esc(o.of) : '') + '" data-action="otherfield" data-f="of" ' + attr + '></label></div>' : '') +
     (tipAt === 'other' ? spreadTip() : '') + '</li>';
   return '<ul class="refs">' + html + '</ul>';
 }
+function marksBox(r, sel, attr, dkey) {
+  var x = (sel.marks || {})[r.id] || {};
+  var of = r.marks ? '<b>' + r.marks + '</b>' : '<input type="number" min="1" max="99" inputmode="numeric" aria-label="Out of" value="' + (+x.of > 0 ? esc(x.of) : '') + '" data-action="mark" data-f="of" data-ref="' + esc(r.id) + '" ' + attr + ' data-key="' + dkey + '-of">';
+  return '<div class="mk"><label>Marks <input type="number" min="0" max="99" inputmode="numeric" value="' + (isNum(x.s) ? esc(x.s) : '') + '" data-action="mark" data-f="s" data-ref="' + esc(r.id) + '" ' + attr + ' data-key="' + dkey + '-s"></label> out of ' + of + ' <span class="note">optional</span></div>';
+}
+// Slip ticks and the rating buttons, shared by session cards and the Log practice box.
+function slipsHTML(sel, attr, key) {
+  return '<p class="rate-q">Any slips? <span class="note">Optional: tick any that cost you marks.</span></p><div class="slips" role="group" aria-label="Slips">' + SLIPS.map(function (x) {
+    return '<button type="button" class="chip" data-action="slip" data-s="' + esc(x.id) + '" ' + attr + ' aria-pressed="' + (sel.slips.indexOf(x.id) > -1) + '" data-key="sl-' + key + '-' + esc(x.id) + '">' + esc(x.label) + '</button>';
+  }).join('') + '</div>';
+}
+function suggestText(sel) {
+  var t = markTotals(sel); if (!t) return '';
+  return 'Your marks: ' + t.s + ' out of ' + t.of + ' (' + Math.round(100 * t.pct) + '%). Suggested: <b>' + esc(RATING[suggestRating(t)].word) + '</b>. You choose.';
+}
+function rateHTML(sel, rg, label, btn) {
+  var sug = suggestRating(markTotals(sel));
+  return '<p class="rate-q">How did it go?</p><p class="sugg" data-sg="' + rg + '">' + suggestText(sel) + '</p><div class="rate" data-rg="' + rg + '" role="group" aria-label="' + esc(label) + '">' +
+    ['again', 'soon', 'good'].map(function (r) { return btn(r, sug === r ? ' suggest' : ''); }).join('') + '</div>';
+}
+// After typing a mark: update the suggestion in place, so nothing redraws under the cursor.
+function refreshSuggest(rg, sel) {
+  var p = document.querySelector('[data-sg="' + rg + '"]'); if (p) p.innerHTML = suggestText(sel);
+  var sug = suggestRating(markTotals(sel));
+  Array.prototype.forEach.call(document.querySelectorAll('[data-rg="' + rg + '"] button'), function (b) {
+    b.classList.toggle('suggest', b.getAttribute('data-r') === sug);
+  });
+}
+function refOf(id, ref) { var r = SK[id] && SK[id].refs.filter(function (x) { return x.id === ref; })[0]; return r && r.marks ? r.marks : null; }
+
+/* ---------- Ask my AI (feature 2) ---------- */
+function calcNote(sk) {
+  if (sk.calc) return sk.calc;
+  var no = 0, yes = 0;
+  sk.refs.forEach(function (r) { var n = String(r.note || ''); if (/no calculator/i.test(n)) no++; else if (/calculator|GDC/i.test(n)) yes++; });
+  return no && !yes ? 'not allowed' : yes && !no ? 'allowed (GDC)' : yes && no ? 'some questions without a calculator, some with (GDC)' : (COURSE.aiCalc || '');
+}
+function skillBrief(sk) {
+  var lines = ['Skill: ' + sk.name, 'What I should be able to do: ' + sk.can];
+  var refs = visibleRefs(sk, []).filter(function (r) { return r.summary; }).slice(0, 4);
+  if (refs.length) {
+    lines.push('The kind of exam questions on this skill (described, not quoted):');
+    refs.forEach(function (r) { var bits = []; if (r.marks) bits.push(r.marks + ' marks'); if (r.note) bits.push(r.note);
+      lines.push('- ' + r.summary + (bits.length ? ' (' + bits.join(', ') + ')' : '')); });
+  }
+  var c = calcNote(sk); if (c) lines.push('Calculator: ' + c + '.');
+  if (sk.prompt) lines.push(sk.prompt);
+  return lines.join('\n');
+}
+function aiPrompt(list, n) {
+  var head = 'I’m a student studying ' + (COURSE.aiCourse || COURSE.title) + '. ' + (list.length === 1
+    ? 'Write ' + n + ' exam-style practice questions on this skill.'
+    : 'Write ' + n + ' exam-style practice questions on each of these ' + list.length + ' skills, in a mixed order rather than grouped by skill.');
+  var rules = ['How to write them:',
+    '- Make them like real exam questions: use the exam’s command terms (Write down, Find, Show that, Hence), split longer questions into parts, and show the marks for each part.',
+    '- Start with a short question, then make them longer and harder.',
+    '- Use new contexts and numbers. Don’t copy past exam questions.',
+    '- Say what accuracy is wanted the way the exam does (for example, 3 significant figures).',
+    '- Give me the questions only. Don’t show any answers or the markscheme until I ask.',
+    '- When I ask, give a full markscheme with method and answer marks, the final answers, and the common mistakes to watch for. If I share my working, mark it against the markscheme.'];
+  return head + '\n\n' + list.map(skillBrief).join('\n\n') + '\n\n' + rules.join('\n') + (COURSE.aiExtra ? '\n' + COURSE.aiExtra : '');
+}
+function aiBox(key) {
+  if (!ui.ai || ui.ai.key !== key) return '';
+  return '<div class="ai-box" role="status"><p><b>' + (ui.ai.copied ? 'Prompt copied.' : 'Copy this prompt.') + '</b> Paste it into the AI you use (ChatGPT, Gemini, Copilot or Claude). It gives you questions first and keeps the answers hidden until you ask.</p>' +
+    '<textarea class="copybox" readonly aria-label="Prompt for your AI" data-key="ai-text">' + esc(ui.ai.text) + '</textarea>' +
+    '<button type="button" class="btn quiet" data-action="ai-close">Close</button></div>';
+}
+function askAI(key, list, n) {
+  var text = aiPrompt(list, n);
+  ui.ai = { key: key, text: text, copied: false };
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { if (ui.ai && ui.ai.key === key) { ui.ai.copied = true; render(); } }, function () {});
+    }
+  } catch (e) {}
+}
+
 function getSel(scope, k) {
   if (scope === 'card') return state.current && state.current.items[+k];
   if (scope === 'log') return ui.logDraft && ui.logDraft.id === k ? ui.logDraft : null;
@@ -519,7 +634,8 @@ function viewToday() {
   if (!cur) return viewStart();
   var rated = cur.items.filter(function (it) { return it.rating; }).length;
   var html = '<div class="session-head"><h2>Session ' + cur.n + '</h2>' +
-    '<p>Do at least one question for each skill, tick what you did, then rate how it went. Started ' + relDay(cur.startedAt) + '. ' + rated + ' of ' + cur.items.length + ' rated.</p></div>';
+    '<p>Do at least one question for each skill, tick what you did, then rate how it went. Started ' + relDay(cur.startedAt) + '. ' + rated + ' of ' + cur.items.length + ' rated.</p>' +
+    '<p><button type="button" class="btn" data-action="ai-session" data-key="ai-session">Ask my AI for this whole session</button></p>' + aiBox('session') + '</div>';
   html += '<div class="deck">' + cur.items.map(cardHTML).join('') + '</div>';
   var canAdd = true, thin = cur.items.length >= CFG.thinWarning;
   var waiting = active().filter(function (sk) { return S(sk.id).st === 'review' && S(sk.id).due <= cur.n && !cur.items.some(function (it) { return it.id === sk.id; }); }).length;
@@ -545,9 +661,9 @@ function cardHTML(it, idx) {
   var sheets = sk.sheets.length ? '<p class="sheets">' + esc(TEXT.linksLabel) + ': ' + sk.sheets.map(function (sh) {
     return '<a href="' + esc(sh.url) + '" target="_blank" rel="noopener">' + esc(sh.label) + '</a>' + (sh.sol ? ' (<a href="' + esc(sh.sol) + '" target="_blank" rel="noopener">solutions</a>)' : '');
   }).join('; ') + '</p>' : '';
-  var rate = ['again', 'soon', 'good'].map(function (r) {
-    return '<button type="button" class="' + r + '" data-action="rate" data-i="' + idx + '" data-r="' + r + '" aria-pressed="' + (it.rating === r) + '" data-key="rate-' + idx + '-' + r + '"><b>' + RATING[r].word + '</b><span>' + RATING[r].next + '</span></button>';
-  }).join('');
+  var rate = rateHTML(it, 'card-' + idx, 'How did ' + sk.name + ' go?', function (r, extra) {
+    return '<button type="button" class="' + r + extra + '" data-action="rate" data-i="' + idx + '" data-r="' + r + '" aria-pressed="' + (it.rating === r) + '" data-key="rate-' + idx + '-' + r + '"><b>' + RATING[r].word + '</b><span>' + RATING[r].next + '</span></button>';
+  });
   var removable = idx >= CFG.sessionSize && !it.rating;
   return '<article class="card' + (ui.lastRated === idx ? ' just-rated' : '') + '" aria-labelledby="sk-' + idx + '">' +
     '<div class="card-head"><span>' + esc(TOPIC[sk.topic].name) + '</span><span class="why ' + why.c + '">' + esc(why.t) + '</span></div>' +
@@ -555,8 +671,9 @@ function cardHTML(it, idx) {
     (removable ? '<button type="button" class="btn quiet x" data-action="remove" data-i="' + idx + '" aria-label="Remove ' + esc(sk.name) + ' from this session">Remove</button>' : '') +
     '<h3 id="sk-' + idx + '">' + esc(sk.name) + (sk.tier === 1 ? '<span class="core">' + esc(TIER[1]) + ' skill</span>' : '') + '</h3>' +
     '<p class="can">' + esc(sk.can) + '</p>' +
+    '<p class="ai-line"><button type="button" class="btn quiet inline" data-action="ai" data-i="' + idx + '" data-key="ai-' + idx + '">Ask my AI for questions</button></p>' + aiBox('card-' + idx) +
     '<p class="label">' + esc(TEXT.pickLabel) + '</p>' + refs + sheets +
-    '<p class="rate-q">How did it go?</p><div class="rate" role="group" aria-label="How did ' + esc(sk.name) + ' go?">' + rate + '</div>' +
+    slipsHTML(it, 'data-scope="card" data-k="' + idx + '"', 'card-' + idx) + rate +
     '</div></article>';
 }
 
@@ -630,9 +747,10 @@ function viewSkills() {
         (!s.locked && !inSession ? '<button type="button" class="btn quiet" data-action="addskill" data-id="' + sk.id + '" data-key="a-' + sk.id + '">Add to today</button>' +
           '<button type="button" class="btn quiet" data-action="logopen" data-id="' + sk.id + '" data-key="l-' + sk.id + '" aria-expanded="' + (ui.logging === sk.id) + '">Log practice</button>' : '') + '</div>' +
         (ui.logging === sk.id && ui.logDraft && !s.locked && !inSession ? '<div class="logbox"><p class="label">What did you practise? ' + esc(TEXT.pickLabel) + '.</p>' + pickerHTML(sk, ui.logDraft, 'log', sk.id) +
-          '<p class="rate-q">How did it go?</p><div class="rate" role="group" aria-label="How did ' + esc(sk.name) + ' go?">' + ['again', 'soon', 'good'].map(function (r) {
-          return '<button type="button" class="' + r + '" data-action="lograte" data-id="' + sk.id + '" data-r="' + r + '" data-key="lr-' + sk.id + '-' + r + '"><b>' + RATING[r].word + '</b><span>' + RATING[r].next + '</span></button>';
-        }).join('') + '</div><button type="button" class="btn quiet cancel" data-action="logcancel">Cancel</button></div>' : '') +
+          slipsHTML(ui.logDraft, 'data-scope="log" data-k="' + esc(sk.id) + '"', 'log-' + sk.id) +
+          rateHTML(ui.logDraft, 'log-' + sk.id, 'How did ' + sk.name + ' go?', function (r, extra) {
+          return '<button type="button" class="' + r + extra + '" data-action="lograte" data-id="' + sk.id + '" data-r="' + r + '" data-key="lr-' + sk.id + '-' + r + '"><b>' + RATING[r].word + '</b><span>' + RATING[r].next + '</span></button>';
+        }) + '<button type="button" class="btn quiet cancel" data-action="logcancel">Cancel</button></div>' : '') +
         (ui.afterLog && ui.afterLog.id === sk.id ? afterLogHTML(sk) : '') + '</div>';
     }).join('') + '</div></section>';
   });
@@ -653,13 +771,68 @@ function afterLogHTML(sk) {
     '<button type="button" class="btn" data-action="afterdone" data-key="ad-' + esc(sk.id) + '">Done</button></div>';
 }
 
+/* ---------- Show my teacher, at a glance (feature 5) ---------- */
+// Every rating of a skill, oldest first: { r, at, t } (t = marks totals, if typed).
+function history(id) {
+  var h = [];
+  state.log.forEach(function (l) { l.items.forEach(function (it) { if (it.id === id && it.r) h.push({ r: it.r, at: l.at, t: markTotals(it) }); }); });
+  return h;
+}
+// Why a skill needs more practice, or '' if it doesn't.
+function weakReason(id) {
+  if (S(id).locked) return '';
+  var h = history(id); if (!h.length) return '';
+  var last = h[h.length - 1], last3 = h.slice(-3), poor = last3.filter(function (x) { return x.r === 'again'; }).length;
+  if (last.r === 'again') return poor >= 2 ? 'did poorly ' + poor + ' of the last ' + last3.length + ' times' : 'did poorly last time';
+  if (poor >= 2) return 'did poorly ' + poor + ' of the last 3 times';
+  if (last.t && last.t.pct < 0.5) return 'under half marks last time';
+  return '';
+}
+function goingWell(id) {
+  if (S(id).locked || weakReason(id)) return false;
+  var h = history(id), last = h[h.length - 1];
+  return !!last && (last.r === 'good' || (last.r === 'soon' && last.t && last.t.pct >= 0.85));
+}
+function keyFirst(a, b) { return (a.tier - b.tier) || (S(b.id).last.n - S(a.id).last.n); }
+function sinceISO() { return state.teacherSince || ''; }
+function inWindow(at) { var d = sinceISO(); return d ? localDate(at) >= d : daysAgo(at) < 30; }
+function windowText() { var d = sinceISO(); return d ? 'since ' + new Date(d + 'T00:00:00').toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' }) : 'in the last 30 days'; }
+function slipCounts(inWin) {
+  var c = {};
+  state.log.forEach(function (l) { if (inWin && !inWindow(l.at)) return; l.items.forEach(function (it) { (it.slips || []).forEach(function (x) { c[x] = (c[x] || 0) + 1; }); }); });
+  return SLIPS.filter(function (x) { return c[x.id]; }).map(function (x) { return { id: x.id, short: x.short || x.label, label: x.label, n: c[x.id] }; }).sort(function (a, b) { return b.n - a.n; });
+}
+function windowStats() {
+  var rows = allRows().filter(function (x) { return inWindow(x.at); }), s = 0, of = 0, ids = {};
+  rows.forEach(function (x) { var t = markTotals(x.it); if (t) { s += t.s; of += t.of; } if (x.r) ids[x.sk.id] = true; });
+  return { sessions: sessionsOnly().filter(function (l) { return inWindow(l.at); }).length, extra: state.log.filter(function (l) { return l.extra && inWindow(l.at); }).length,
+    q: rows.reduce(function (a, x) { return a + x.q; }, 0), skills: Object.keys(ids).length, s: s, of: of };
+}
+function glanceHTML() {
+  var tag = function (sk) { return sk.tier === 1 ? '<span class="core">' + esc(TIER[1]) + '</span>' : ''; };
+  var well = COURSE.skills.filter(function (sk) { return goingWell(sk.id); }).sort(keyFirst);
+  var weak = COURSE.skills.filter(function (sk) { return weakReason(sk.id); }).sort(keyFirst);
+  var shownWell = well.slice(0, 10);
+  var w = shownWell.map(function (sk) { return '<li><span class="dot good"></span><span class="nm-g">' + esc(sk.name) + tag(sk) + '</span><span class="when">' + esc(relDay(S(sk.id).last.at)) + '</span></li>'; }).join('');
+  var k = weak.map(function (sk) { return '<li><span class="dot again"></span><span class="nm-g">' + esc(sk.name) + tag(sk) + '</span><span class="why-weak">' + esc(weakReason(sk.id)) + ', ' + esc(relDay(S(sk.id).last.at)) + '</span></li>'; }).join('');
+  var slips = slipCounts(true), st = windowStats();
+  var since = '<form class="since" data-form="since"><label for="since">Show practice since</label> <input type="date" id="since" name="since" value="' + esc(sinceISO()) + '" max="' + todayISO() + '"> <button type="submit" class="btn quiet">Show</button>' +
+    (sinceISO() ? ' <button type="button" class="btn quiet" data-action="since-clear">Last 30 days</button>' : '') + '</form>';
+  var lede = '<p class="t-lede"><b>' + esc(windowText().replace(/^./, function (c) { return c.toUpperCase(); })) + ':</b> ' + plural(st.sessions, 'session') + (st.extra ? ' and ' + plural(st.extra, 'extra practice log', 'extra practice logs') : '') + ', ' + plural(st.q, 'question') + ', ' + plural(st.skills, 'skill') + ' practised' +
+    (st.of ? ', ' + st.s + ' of ' + st.of + ' marks (' + Math.round(100 * st.s / st.of) + '%) where marks were recorded' : '') + '.</p>';
+  return since + lede + '<div class="glance"><div class="glance-main">' +
+    '<div class="panel well"><h3>Going well</h3><p>Skills I last did very well on' + (well.some(function (x) { return x.tier === 1; }) ? ', ' + esc(CORE) + ' skills first' : '') + '.</p>' + (w ? '<ul class="plain">' + w + '</ul>' + (well.length > 10 ? '<p class="note">and ' + (well.length - 10) + ' more.</p>' : '') : '<p class="empty">None yet. Keep going!</p>') + '</div>' +
+    '<div class="panel weak"><h3>Needs more practice</h3><p>Skills I did poorly on recently, ' + esc(CORE) + ' skills first.</p>' + (k ? '<ul class="plain">' + k + '</ul>' : '<p class="empty">None right now.</p>') + '</div></div>' +
+    '<aside class="panel slip-panel"><h3>Slip reminders</h3><p>Slips I ticked ' + esc(windowText()) + '.</p>' + (slips.length ? '<ul class="plain">' + slips.map(function (x) { return '<li><b>' + esc(x.short) + '</b> ×' + x.n + '</li>'; }).join('') + '</ul>' : '<p class="empty">None ticked.</p>') + '</aside></div>';
+}
+
 function viewTeacher() {
   var log = sessionsOnly(), name = esc(state.name), extras = state.log.filter(function (l) { return l.extra && daysAgo(l.at) < 14; }).length;
   var last = log[log.length - 1];
   var recent = log.filter(function (l) { return daysAgo(l.at) < 14; }).length;
   var practised = COURSE.skills.filter(function (s) { return S(s.id).n; }).length;
   var taught = active().length;
-  var html = '<div class="t-head"><h2>' + name + '’s practice record</h2></div>';
+  var html = '<div class="t-head"><h2>' + name + '’s practice record</h2></div>' + glanceHTML() + '<h3 class="detail-h">The detail</h3>';
   if (!log.length) {
     html += '<p class="t-lede">No sessions finished yet.' + (state.current ? ' Session 1 is in progress.' : '') + '</p>';
   } else {
@@ -669,13 +842,9 @@ function viewTeacher() {
   }
   var spot = COURSE.skills.filter(function (s) { var L = S(s.id).last; return L && L.r === 'good' && daysAgo(L.at) <= CFG.spotCheckDays; })
     .sort(function (a, b) { return S(b.id).last.n - S(a.id).last.n; });
-  var weak = COURSE.skills.filter(function (s) { var L = S(s.id).last; return L && L.r === 'again' && !S(s.id).locked; })
-    .sort(function (a, b) { return S(b.id).last.n - S(a.id).last.n; });
   var li = function (s) { return '<li><span class="dot ' + S(s.id).last.r + '"></span>' + esc(s.name) + '<span class="when">' + esc(relDay(S(s.id).last.at)) + '</span></li>'; };
   html += '<div class="t-cols"><div class="panel"><h3>Quiz me on these</h3><p>Skills I rated ‘did very well’ in the last ' + Math.round(CFG.spotCheckDays / 7) + ' weeks.</p>' +
-    (spot.length ? '<ul class="plain">' + spot.map(li).join('') + '</ul>' : '<p class="empty">None yet.</p>') + '</div>' +
-    '<div class="panel"><h3>Still working on</h3><p>Skills I last rated ‘did poorly’.</p>' +
-    (weak.length ? '<ul class="plain">' + weak.map(li).join('') + '</ul>' : '<p class="empty">None right now.</p>') + '</div></div>';
+    (spot.length ? '<ul class="plain">' + spot.map(li).join('') + '</ul>' : '<p class="empty">None yet.</p>') + '</div></div>';
 
   html += '<section class="block"><h3>Every skill</h3><div class="legend">' +
     '<span><span class="dot good"></span>Very well</span><span><span class="dot soon"></span>Decently</span><span><span class="dot again"></span>Poorly</span>' +
@@ -691,7 +860,7 @@ function viewTeacher() {
   html += '<section class="block"><h3>Practice log</h3>' + (full.length ? '<div class="log">' + full.slice().reverse().slice(0, ui.allLog ? full.length : 15).map(function (l) {
     return '<div class="entry"><h4>' + (l.extra ? 'Extra practice, logged outside a session' : 'Session ' + l.n) + '<span>' + esc(fmtDay(l.at)) + '</span></h4><ul>' + l.items.map(function (it) {
       var sk = SK[it.id]; if (!sk) return '';
-      return '<li><span class="dot ' + (it.r || '') + '"></span>' + esc(sk.name) + ': ' + (it.r ? esc(RATING[it.r].word.toLowerCase()) : 'skipped') + (whatText(it) ? ' <span class="q">' + esc(whatText(it)) + '</span>' : '') + '</li>';
+      return '<li><span class="dot ' + (it.r || '') + '"></span>' + esc(sk.name) + ': ' + (it.r ? esc(RATING[it.r].word.toLowerCase()) : 'skipped') + (whatText(it) ? ' <span class="q">' + esc(whatText(it)) + '</span>' : '') + (extraText(it) ? ' <span class="q">' + esc(extraText(it)) + '</span>' : '') + '</li>';
     }).join('') + '</ul></div>';
   }).join('') + '</div>' + (full.length > 15 && !ui.allLog ? '<p><button type="button" class="btn quiet" data-action="alllog">Show all ' + full.length + ' entries</button></p>' : '') : '<p class="empty">Nothing logged yet.</p>') + '</section>';
 
@@ -712,14 +881,16 @@ function summaryText() {
   lines.push(plural(questions14(), 'question') + ' ticked or logged in the last 14 days.');
   lines.push('');
   lines.push('Last session (' + last.n + '):');
-  last.items.forEach(function (it) { var sk = SK[it.id]; if (sk) lines.push('- ' + sk.name + ': ' + (it.r ? RATING[it.r].word.toLowerCase() : 'skipped') + (whatText(it) ? ' (' + whatText(it) + ')' : '')); });
+  last.items.forEach(function (it) { var sk = SK[it.id]; if (sk) lines.push('- ' + sk.name + ': ' + (it.r ? RATING[it.r].word.toLowerCase() : 'skipped') + (whatText(it) ? ' (' + whatText(it) + ')' : '') + (extraText(it) ? ' [' + extraText(it) + ']' : '')); });
   var ex = state.log.filter(function (l) { return l.extra && daysAgo(l.at) < 14; });
   if (ex.length) { lines.push(''); lines.push('Extra practice logged in the last 14 days:'); ex.forEach(function (l) { var it = l.items[0], sk = SK[it.id]; if (sk) lines.push('- ' + sk.name + ': ' + RATING[it.r].word.toLowerCase() + ' (' + fmtDay(l.at) + (whatText(it) ? '; ' + whatText(it) : '') + ')'); }); }
-  var spot = COURSE.skills.filter(function (s) { var L = S(s.id).last; return L && L.r === 'good' && daysAgo(L.at) <= CFG.spotCheckDays; });
-  var weak = COURSE.skills.filter(function (s) { var L = S(s.id).last; return L && L.r === 'again' && !S(s.id).locked; });
+  var well = COURSE.skills.filter(function (s) { return goingWell(s.id); }).sort(keyFirst);
+  var weak = COURSE.skills.filter(function (s) { return weakReason(s.id); }).sort(keyFirst);
+  var slips = slipCounts(true);
   lines.push('');
-  lines.push('Rated very well recently: ' + (spot.length ? spot.map(function (s) { return s.name; }).join('; ') : 'none'));
-  lines.push('Still working on: ' + (weak.length ? weak.map(function (s) { return s.name; }).join('; ') : 'none'));
+  lines.push('Going well: ' + (well.length ? well.map(function (s) { return s.name; }).join('; ') : 'none yet'));
+  lines.push('Needs more practice: ' + (weak.length ? weak.map(function (s) { return s.name + ' (' + weakReason(s.id) + ')'; }).join('; ') : 'none'));
+  lines.push('Slips ' + windowText() + ': ' + (slips.length ? slips.map(function (x) { return x.short + ' ×' + x.n; }).join(', ') : 'none ticked'));
   return lines.join('\n');
 }
 function questions14() { return allRows().filter(function (x) { return daysAgo(x.at) < 14; }).reduce(function (a, x) { return a + x.q; }, 0); }
@@ -757,14 +928,21 @@ function viewRecord() {
   html += '<section class="block"><h3>By type of practice</h3><div class="table-wrap"><table class="grid"><thead><tr><th>Type</th><th class="num">Questions</th><th class="num">Times logged</th></tr></thead><tbody>' +
     types.map(function (t) { return '<tr><td>' + esc(t[0]) + '</td><td class="num">' + t[1] + '</td><td class="num">' + t[2] + '</td></tr>'; }).join('') + '</tbody></table></div></section>';
 
+  var allSlips = slipCounts(false);
+  if (allSlips.length) {
+    var month = {}; slipCounts(true).forEach(function (x) { month[x.id] = x.n; });
+    html += '<section class="block"><h3>Slips</h3><div class="table-wrap"><table class="grid"><thead><tr><th>Slip</th><th class="num">' + esc(windowText().replace(/^./, function (c) { return c.toUpperCase(); })) + '</th><th class="num">All time</th></tr></thead><tbody>' +
+      allSlips.map(function (x) { return '<tr><td>' + esc(x.label) + '</td><td class="num">' + (month[x.id] || 0) + '</td><td class="num">' + x.n + '</td></tr>'; }).join('') + '</tbody></table></div></section>';
+  }
   var shown = rows.filter(function (x) { return !ui.recTopic || x.sk.topic === ui.recTopic; });
   html += '<section class="block"><h3>Every entry</h3><div class="rec-tools"><label>Topic <select data-action="rectopic"><option value="">All topics</option>' +
     COURSE.topics.map(function (t) { return '<option value="' + esc(t.id) + '"' + (ui.recTopic === t.id ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '</select></label>' +
     '<button type="button" class="btn" data-action="csv">Download spreadsheet</button></div>' +
-    '<div class="table-wrap"><table class="grid"><thead><tr><th>Date</th><th>Skill</th><th>Rating</th><th>What you did</th><th class="num">Questions</th></tr></thead><tbody>' +
+    '<div class="table-wrap"><table class="grid"><thead><tr><th>Date</th><th>Skill</th><th>Rating</th><th>What you did</th><th class="num">Questions</th><th class="num">Marks</th><th>Slips</th></tr></thead><tbody>' +
     shown.slice(0, ui.allRec ? shown.length : 40).map(function (x) {
       return '<tr><td class="nowrap">' + esc(fmtDay(x.at)) + '<small>' + esc(x.where) + '</small></td><td>' + esc(x.sk.name) + '<small>' + esc(TOPIC[x.sk.topic].name) + '</small></td>' +
-        '<td class="nowrap">' + (x.r ? '<span class="dot ' + x.r + '"></span> ' + esc(RATING[x.r].word) : 'Skipped') + '</td><td class="what">' + (esc(whatText(x.it)) || '<span class="note">Not recorded</span>') + '</td><td class="num">' + x.q + '</td></tr>';
+        '<td class="nowrap">' + (x.r ? '<span class="dot ' + x.r + '"></span> ' + esc(RATING[x.r].word) : 'Skipped') + '</td><td class="what">' + (esc(whatText(x.it)) || '<span class="note">Not recorded</span>') + '</td><td class="num">' + x.q + '</td>' +
+        '<td class="num nowrap">' + (markTotals(x.it) ? markTotals(x.it).s + '/' + markTotals(x.it).of : '') + '</td><td>' + esc(slipsText(x.it)) + '</td></tr>';
     }).join('') + '</tbody></table></div>' +
     (shown.length > 40 && !ui.allRec ? '<p><button type="button" class="btn quiet" data-action="allrec">Show all ' + shown.length + ' entries</button></p>' : '') + '</section>';
   return html + '<p class="status" role="status">' + esc(ui.msg) + '</p>';
@@ -783,11 +961,12 @@ function saveFile(name, text, type) {
 }
 function fileStem() { return (state.name || 'student').replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '') + '-' + localDate(nowISO()); }
 function downloadCSV() {
-  var lines = [['Date', 'Day', 'Entry', 'Topic', 'Skill', 'Rating', 'Tracker questions ticked', 'Other practice type', 'Other practice details', 'Other practice questions', 'Questions total']];
+  var lines = [['Date', 'Day', 'Entry', 'Topic', 'Skill', 'Rating', 'Tracker questions ticked', 'Other practice type', 'Other practice details', 'Other practice questions', 'Questions total', 'Marks scored', 'Marks available', 'Slips']];
   allRows().reverse().forEach(function (x) {
     var o = x.it.other;
     lines.push([localDate(x.at), new Date(x.at).toLocaleDateString(LOCALE, { weekday: 'short' }), x.where, TOPIC[x.sk.topic].name, x.sk.name, x.r ? RATING[x.r].word : 'Skipped',
-      x.it.refs.join('; '), o ? (o.cat || 'Other') : '', o ? o.text : '', o ? (o.n || 1) : '', x.q]);
+      x.it.refs.join('; '), o ? (o.cat || 'Other') : '', o ? o.text : '', o ? (o.n || 1) : '', x.q,
+      markTotals(x.it) ? markTotals(x.it).s : '', markTotals(x.it) ? markTotals(x.it).of : '', slipsText(x.it)]);
   });
   saveFile('practice-log-' + COURSE.id + '-' + fileStem() + '.csv', '﻿' + lines.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n'), 'text/csv;charset=utf-8');
   ui.msg = 'Spreadsheet downloaded. It opens in Excel, Numbers or Google Sheets.';
@@ -878,7 +1057,7 @@ document.addEventListener('click', function (e) {
       var id = b.getAttribute('data-id');
       if (!cur) { buildSession(); cur = state.current; }
       if (cur.items.some(function (it) { return it.id === id; })) ui.msg = SK[id].name + ' is already in this session.';
-      else { cur.items.push({ id: id, why: 'chosen', prev: S(id).last ? S(id).last.r : null, refs: [], other: null, last: null, rating: null }); save(); ui.msg = SK[id].name + ' added to session ' + cur.n + '.'; }
+      else { cur.items.push({ id: id, why: 'chosen', prev: S(id).last ? S(id).last.r : null, refs: [], other: null, last: null, rating: null, slips: [], marks: {} }); save(); ui.msg = SK[id].name + ' added to session ' + cur.n + '.'; }
       break;
     case 'bulk':
       var on = b.getAttribute('data-on') === '1', tp = b.getAttribute('data-topic');
@@ -892,7 +1071,7 @@ document.addEventListener('click', function (e) {
     case 'logopen':
       var lid = b.getAttribute('data-id'); ui.afterLog = null;
       if (ui.logging === lid) { ui.logging = null; ui.logDraft = null; }
-      else { ui.logging = lid; ui.logDraft = { id: lid, refs: [], other: null, last: null }; }
+      else { ui.logging = lid; ui.logDraft = { id: lid, refs: [], other: null, last: null, slips: [], marks: {} }; }
       break;
     case 'logcancel': ui.logging = null; ui.logDraft = null; break;
     case 'lograte':
@@ -908,6 +1087,17 @@ document.addEventListener('click', function (e) {
       break;
     case 'seenupdate': state.seenVersion = ENGINE_VERSION; save(); break;
     case 'classnews': ui.classNews = null; break;
+    case 'slip':
+      var ssel = getSel(b.getAttribute('data-scope'), b.getAttribute('data-k')), sid = b.getAttribute('data-s');
+      if (!ssel) break;
+      ssel.slips = ssel.slips || [];
+      var sat = ssel.slips.indexOf(sid); if (sat > -1) ssel.slips.splice(sat, 1); else ssel.slips.push(sid);
+      if (b.getAttribute('data-scope') !== 'log') save();
+      break;
+    case 'ai': var ait = cur && cur.items[i]; if (ait) { askAI('card-' + i, [SK[ait.id]], 3); ui.focusKey = 'ai-text'; } break;
+    case 'ai-session': if (cur) { askAI('session', cur.items.map(function (x) { return SK[x.id]; }), 2); ui.focusKey = 'ai-text'; } break;
+    case 'ai-close': ui.ai = null; break;
+    case 'since-clear': delete state.teacherSince; save(); break;
     case 'pickclass': ui.pickClass = true; ui.focusKey = null; break;
     case 'pickclass-cancel': ui.pickClass = false; break;
     case 'csv': downloadCSV(); break;
@@ -942,15 +1132,32 @@ document.addEventListener('change', function (e) {
 });
 // Typing in the "something else" boxes saves without redrawing the page, so the cursor stays put.
 document.addEventListener('input', function (e) {
-  var t = e.target; if (t.getAttribute('data-action') !== 'otherfield') return;
-  var sc = t.getAttribute('data-scope'), sel = getSel(sc, t.getAttribute('data-k')), f = t.getAttribute('data-f');
-  if (!sel || !sel.other) return;
-  if (f === 'n') { var v = Math.round(+t.value); if (!v) return; sel.other.n = Math.min(50, Math.max(1, v)); }
-  else sel.other[f] = f === 'text' ? t.value.slice(0, 140) : t.value;
+  var t = e.target, act = t.getAttribute('data-action');
+  if (act !== 'otherfield' && act !== 'mark') return;
+  var sc = t.getAttribute('data-scope'), k = t.getAttribute('data-k'), sel = getSel(sc, k), f = t.getAttribute('data-f');
+  if (!sel) return;
+  var num = t.value === '' ? '' : Math.max(0, Math.min(999, Math.round(+t.value * 2) / 2));
+  if (act === 'mark') {
+    var ref = t.getAttribute('data-ref'); sel.marks = sel.marks || {};
+    var m = sel.marks[ref] = sel.marks[ref] || { s: '', of: refOf(sel.id, ref) || '' };
+    m[f] = num;
+  } else {
+    if (!sel.other) return;
+    if (f === 'n') { var v = Math.round(+t.value); if (!v) return; sel.other.n = Math.min(50, Math.max(1, v)); }
+    else if (f === 'mk' || f === 'of') sel.other[f] = num;
+    else sel.other[f] = f === 'text' ? t.value.slice(0, 140) : t.value;
+  }
   if (sc !== 'log') save();
+  if (act === 'mark' || f === 'mk' || f === 'of') refreshSuggest((sc === 'card' ? 'card-' : 'log-') + k, sel);
 });
 document.addEventListener('submit', function (e) {
   var f = e.target, kind = f.getAttribute('data-form');
+  if (kind === 'since') {
+    e.preventDefault();
+    var d = f.elements.since.value;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) state.teacherSince = d; else delete state.teacherSince;
+    save(); render(); return;
+  }
   if (kind === 'class') {
     e.preventDefault();
     var c = (f.elements.cls || f.elements.cls0).value; if (!c) return;
@@ -968,7 +1175,7 @@ document.addEventListener('submit', function (e) {
 });
 
 /* Hook for testing in the browser console. */
-window.RetrievalTracker = { get state() { return state; }, course: COURSE, classes: CLASSES, setClass: setClass, applyClass: applyClass, upcoming: upcoming, config: CFG, buildSession: buildSession, nextItem: nextItem, finishSession: finishSession, addCard: addCard, setTaught: setTaught, setTaughtMany: setTaughtMany, logPractice: logPractice, allRows: allRows, getSel: getSel, summaryText: summaryText, render: render, showRecent: showRecent, visibleRefs: visibleRefs };
+window.RetrievalTracker = { get state() { return state; }, course: COURSE, classes: CLASSES, aiPrompt: aiPrompt, markTotals: markTotals, weakReason: weakReason, goingWell: goingWell, slipCounts: slipCounts, setClass: setClass, applyClass: applyClass, upcoming: upcoming, config: CFG, buildSession: buildSession, nextItem: nextItem, finishSession: finishSession, addCard: addCard, setTaught: setTaught, setTaughtMany: setTaughtMany, logPractice: logPractice, allRows: allRows, getSel: getSel, summaryText: summaryText, render: render, showRecent: showRecent, visibleRefs: visibleRefs };
 
 render();
 }

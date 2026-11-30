@@ -56,6 +56,15 @@ As in the tracker design doc (hub: `backups/projects/student-retrieval-tracker/2
 - `dates` show as "Coming up for your class" (tests and exams in the next 10 weeks). Checkpoints and topics feed later features (test focus, Show my teacher).
 - To teach a new topic: add it to the class file and push. Students get it next time they open the page.
 
+## Features 2–5 (30 Nov 2026)
+
+- **Ask my AI (2):** a button on each card copies a prompt for that skill, and one in the session header covers the whole session. The prompt gives the course (`aiCourse` in the course file, else `title`), the skill and its "can" line, our one-line question descriptions with marks and calculator notes, then house rules: exam command terms and marks, new numbers and contexts, questions first, answers and markscheme only when asked. Optional: a skill's `calc` overrides the calculator line; a skill's `prompt` adds a line (this is where the standard prompt for each skill will go); the course's `aiExtra` adds a line to every prompt.
+- **Slip ticks (3):** optional chips before rating, on cards and in Log practice. Stored as `slips: [ids]` on each item. A course can replace the list with `slips: [{ id, label, short }]`. Never rename a slip id.
+- **Marks (4):** optional. Each ticked question gets "Marks _ out of N" (N from the reference's `marks`); "something else" practice gets marks and out of. Stored as `marks: { questionId: { s, of } }` and `other.mk`, `other.of`. Under half suggests Did poorly, 85% or more Did very well, otherwise Did decently; the student still chooses.
+- **Show my teacher at a glance (5):** opens on Going well, Needs more practice (always shown, with a reason: did poorly last time, poorly 2 of the last 3, or under half marks last time) and Slip reminders. A "since" date (kept as `state.teacherSince`) sets the window; default the last 30 days. The detail follows. Slips and marks also show in My practice, the spreadsheet and the copied summary.
+
+None of these changed the shape of saved data in a way that needs a version bump: the new fields are optional and filled in by `normItem()`.
+
 ## Making a change
 
 1. Edit the engine, a course or a class file.

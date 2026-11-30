@@ -286,3 +286,35 @@ form.banner.classform p { margin: 0 0 8px; }
 .site-nav a:hover { text-decoration: underline; }
 .save > .classform, .save > p.note:first-child { flex: 1 0 100%; }
 .save > .classform p.note { margin-top: 6px; }
+
+/* ---------- Features 2–5 (30 Nov 2026) ---------- */
+.ai-line { margin: 4px 0 10px; }
+.ai-box { margin: 8px 0 14px; padding: 12px 14px; border-radius: 8px; background: var(--pen-soft); border: 1px solid var(--line); }
+.ai-box p { margin: 0 0 8px; font-size: 0.92rem; }
+.ai-box .copybox { width: 100%; min-height: 9em; box-sizing: border-box; font-size: 0.85rem; }
+.mk { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 2px 0 4px 39px; font-size: 0.88rem; color: var(--ink-2); }
+.mk input { width: 4.2em; padding: 4px 6px; border: 1.5px solid var(--line); border-radius: 5px; background: var(--card); color: var(--ink); font: inherit; }
+.mk input:focus { border-color: var(--pen); outline: none; }
+.slips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1.5px solid var(--line); background: var(--card); color: var(--ink-2); border-radius: 999px; padding: 5px 12px; font-size: 0.86rem; cursor: pointer; }
+.chip:hover { border-color: var(--ink-3); }
+.chip[aria-pressed="true"] { background: var(--soon-bg); border-color: var(--soon); color: var(--ink); font-weight: 700; }
+.rate-q .note { font-weight: 400; }
+.sugg { margin: -4px 0 8px; font-size: 0.9rem; color: var(--ink-2); }
+.sugg:empty { display: none; }
+.rate button.suggest { outline: 2px dashed var(--c); outline-offset: 2px; }
+.since { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 0.92rem; color: var(--ink-2); }
+.since input { padding: 5px 8px; border: 1.5px solid var(--line); border-radius: 5px; background: var(--card); color: var(--ink); font: inherit; }
+.glance { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin: 14px 0 28px; align-items: start; }
+.glance-main { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.glance .panel h3 { margin-top: 0; }
+.glance .panel.well { border-top: 4px solid var(--good); }
+.glance .panel.weak { border-top: 4px solid var(--again); }
+.glance .slip-panel { border-top: 4px solid var(--soon); }
+.glance .core { margin-left: 6px; font-size: 0.75rem; color: var(--ink-3); font-weight: 700; }
+.glance .why-weak { display: block; font-size: 0.82rem; color: var(--ink-2); margin-left: 18px; }
+.detail-h { margin: 8px 0 6px; font-size: 1rem; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.04em; }
+@media (max-width: 760px) { .glance, .glance-main { grid-template-columns: 1fr; } }
+.glance .weak .plain li { flex-wrap: wrap; }
+.glance .weak .plain li .why-weak { flex-basis: 100%; margin-left: 20px; }
+.glance .nm-g { flex: 1 1 auto; min-width: 0; }
