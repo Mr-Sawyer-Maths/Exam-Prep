@@ -1,6 +1,5 @@
 {
- "id": "ib-aisl-preview",
- "draft": "This is a preview with sample skills, so the page can be tried out. The real AI SL skill list is coming soon. Don’t start using it yet: progress made here won’t carry over.",
+ "id": "ib-aisl",
  "title": "IB Maths AI SL",
  "appTitle": "AI SL retrieval practice",
  "locale": "en-NZ",
@@ -25,7 +24,7 @@
   "3": "Extension"
  },
  "text": {
-  "doOne": "Do at least one question for each skill, from the practice sheets or past papers, and tick every one you do."
+  "doOne": "Start with the practice sheet for each skill and tick every question you do. Past paper questions come later, once you're confident with the sheets."
  },
  "topics": [
   {
@@ -51,62 +50,826 @@
  ],
  "skills": [
   {
-   "id": "demo-sf",
-   "name": "Standard form and rounding (sample)",
+   "id": "num-sf",
+   "name": "Standard form",
    "topic": "num",
    "tier": 1,
-   "can": "Write numbers in standard form, round to 3 s.f., find percentage error."
+   "can": "Write and calculate with numbers in the form a × 10^k, by hand and on the GDC.",
+   "syllabus": "1.1",
+   "sheets": [
+    {
+     "label": "MAI 1.1 Numbers",
+     "url": "https://www.dropbox.com/scl/fi/i1llb8wx0oy3lnsbq77pc/MAI-1.1-NUMBERS-ROUNDING-PERCENTAGE-ERROR.pdf?rlkey=lonugc2v20lsfanmx4liyt6zt&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/wbx67km2bj664b562tgl9/MAI-1.1-NUMBERS-ROUNDING-PERCENTAGE-ERROR_solutions.pdf?rlkey=5vyzp2ewdljyoq2j3lilsxwtn&dl=0"
+    }
+   ]
   },
   {
-   "id": "demo-arith",
-   "name": "Arithmetic sequences (sample)",
+   "id": "num-round",
+   "name": "Rounding, estimates and bounds",
    "topic": "num",
    "tier": 1,
-   "can": "Find terms and sums; model a situation with an arithmetic sequence."
+   "can": "Round to decimal places and significant figures, estimate, and find upper and lower bounds.",
+   "syllabus": "1.6",
+   "sheets": [
+    {
+     "label": "MAI 1.1 Numbers",
+     "url": "https://www.dropbox.com/scl/fi/i1llb8wx0oy3lnsbq77pc/MAI-1.1-NUMBERS-ROUNDING-PERCENTAGE-ERROR.pdf?rlkey=lonugc2v20lsfanmx4liyt6zt&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/wbx67km2bj664b562tgl9/MAI-1.1-NUMBERS-ROUNDING-PERCENTAGE-ERROR_solutions.pdf?rlkey=5vyzp2ewdljyoq2j3lilsxwtn&dl=0"
+    }
+   ]
   },
   {
-   "id": "demo-lines",
-   "name": "Straight lines (sample)",
+   "id": "num-error",
+   "name": "Percentage error",
+   "topic": "num",
+   "tier": 1,
+   "can": "Find the percentage error between an estimate and the exact value.",
+   "syllabus": "1.6",
+   "sheets": [
+    {
+     "label": "MAI 1.1 Numbers",
+     "url": "https://www.dropbox.com/scl/fi/i1llb8wx0oy3lnsbq77pc/MAI-1.1-NUMBERS-ROUNDING-PERCENTAGE-ERROR.pdf?rlkey=lonugc2v20lsfanmx4liyt6zt&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/wbx67km2bj664b562tgl9/MAI-1.1-NUMBERS-ROUNDING-PERCENTAGE-ERROR_solutions.pdf?rlkey=5vyzp2ewdljyoq2j3lilsxwtn&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "num-exp",
+   "name": "Laws of exponents",
+   "topic": "num",
+   "tier": 2,
+   "can": "Simplify and evaluate with the laws of exponents, including negative powers.",
+   "syllabus": "1.5",
+   "sheets": [
+    {
+     "label": "MAI 1.2-1.3 Exponents, linear systems",
+     "url": "https://www.dropbox.com/scl/fi/gxhw12zmwmou2aivp9tde/MAI-1.2-1.3-EXPONENTS-SYSTEMS-OF-LINEAR-EQUATIONS.pdf?rlkey=a0o1dbvxpl8xle7eud0wuc8yq&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/880q6cf88ks6ns4ppmknx/MAI-1.2-1.3-EXPONENTS-SYSTEMS-OF-LINEAR-EQUATIONS_solutions.pdf?rlkey=gapqkr0owz1fu3wom6kv315cm&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "num-log",
+   "name": "Logarithms",
+   "topic": "num",
+   "tier": 2,
+   "can": "Use log and ln, and solve equations like a^x = b with logs or the GDC.",
+   "syllabus": "1.5",
+   "sheets": [
+    {
+     "label": "MAI 2.5-2.6 Exponents and logarithms I",
+     "url": "https://www.dropbox.com/scl/fi/joq66orgd3iici5r51idc/MAI-2.5-2.6-EXPONENTS-AND-LOGARITHMS-I.pdf?rlkey=ocsfpp1hh4vsldst9xmbdbml6&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/xohdkqnhwovw80qlztbpg/MAI-2.5-2.6-EXPONENTS-AND-LOGARITHMS-I_solutions.pdf?rlkey=3d54zuoooeo5c5zvcz70fyxkr&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "num-gdc-solve",
+   "name": "Solving equations with the GDC",
+   "topic": "num",
+   "tier": 1,
+   "can": "Solve linear systems and polynomial equations on the GDC, and set up the system from a context.",
+   "syllabus": "1.8",
+   "sheets": [
+    {
+     "label": "MAI 1.2-1.3 Exponents, linear systems",
+     "url": "https://www.dropbox.com/scl/fi/gxhw12zmwmou2aivp9tde/MAI-1.2-1.3-EXPONENTS-SYSTEMS-OF-LINEAR-EQUATIONS.pdf?rlkey=a0o1dbvxpl8xle7eud0wuc8yq&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/880q6cf88ks6ns4ppmknx/MAI-1.2-1.3-EXPONENTS-SYSTEMS-OF-LINEAR-EQUATIONS_solutions.pdf?rlkey=gapqkr0owz1fu3wom6kv315cm&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "num-arith",
+   "name": "Arithmetic sequences and series",
+   "topic": "num",
+   "tier": 1,
+   "can": "Find the nth term, the sum and the number of terms, including in contexts like simple interest.",
+   "syllabus": "1.2",
+   "sheets": [
+    {
+     "label": "MAI 1.4-1.5 Arithmetic sequences",
+     "url": "https://www.dropbox.com/scl/fi/rycuxzlqes80swdnsi0lc/MAI-1.4-1.5-ARITHMETIC-SEQUENCES.pdf?rlkey=xfern6yuzl4ibxnsk66l54ihr&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/chqb9yx98wgl4n66bzzlv/MAI-1.4-1.5-ARITHMETIC-SEQUENCES_solutions.pdf?rlkey=9l6nxqpctbuw02gq4j5d6zq7w&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "num-geom",
+   "name": "Geometric sequences and series",
+   "topic": "num",
+   "tier": 1,
+   "can": "Find the nth term, the sum and the number of terms, including growth and decay contexts.",
+   "syllabus": "1.3",
+   "sheets": [
+    {
+     "label": "MAI 1.6 Geometric sequences",
+     "url": "https://www.dropbox.com/scl/fi/dp9sajh8oc5s7nl6p7ltr/MAI-1.6-GEOMETRIC-SEQUENCES.pdf?rlkey=cd2va640kfav9pbj5wtisde6v&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/4p8z6ppmisp3areyolb90/MAI-1.6-GEOMETRIC-SEQUENCES_solutions.pdf?rlkey=c9u2sdhpr1ctdui6awggvn7sl&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "num-compound",
+   "name": "Compound interest and depreciation",
+   "topic": "num",
+   "tier": 1,
+   "can": "Use the formula or TVM solver for compound interest, depreciation and inflation.",
+   "syllabus": "1.4",
+   "sheets": [
+    {
+     "label": "MAI 2.19 Financial applications",
+     "url": "https://www.dropbox.com/scl/fi/kzrn6xxyz9633dmmtpzib/MAI-2.19-FINANCIAL-APPLICATIONS.pdf?rlkey=2rejd6ene34qyhcy8n017t5pt&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/pg8pbvcozyz6mg5twekdw/MAI-2.19-FINANCIAL-APPLICATIONS_solutions.pdf?rlkey=by7q6hmcp1fblg0u5cpti6wie&dl=0"
+    },
+    {
+     "label": "MAI 1.6 Geometric sequences",
+     "url": "https://www.dropbox.com/scl/fi/dp9sajh8oc5s7nl6p7ltr/MAI-1.6-GEOMETRIC-SEQUENCES.pdf?rlkey=cd2va640kfav9pbj5wtisde6v&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/4p8z6ppmisp3areyolb90/MAI-1.6-GEOMETRIC-SEQUENCES_solutions.pdf?rlkey=c9u2sdhpr1ctdui6awggvn7sl&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "num-loans",
+   "name": "Loans and amortisation",
+   "topic": "num",
+   "tier": 2,
+   "can": "Use the TVM solver for loan repayments, totals paid and amortisation tables.",
+   "syllabus": "1.7",
+   "sheets": [
+    {
+     "label": "MAI 2.19 Financial applications",
+     "url": "https://www.dropbox.com/scl/fi/kzrn6xxyz9633dmmtpzib/MAI-2.19-FINANCIAL-APPLICATIONS.pdf?rlkey=2rejd6ene34qyhcy8n017t5pt&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/pg8pbvcozyz6mg5twekdw/MAI-2.19-FINANCIAL-APPLICATIONS_solutions.pdf?rlkey=by7q6hmcp1fblg0u5cpti6wie&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "num-annuities",
+   "name": "Annuities",
+   "topic": "num",
+   "tier": 2,
+   "can": "Use the TVM solver for annuities: regular payments, totals and time needed.",
+   "syllabus": "1.7",
+   "sheets": [
+    {
+     "label": "MAI 2.19 Financial applications",
+     "url": "https://www.dropbox.com/scl/fi/kzrn6xxyz9633dmmtpzib/MAI-2.19-FINANCIAL-APPLICATIONS.pdf?rlkey=2rejd6ene34qyhcy8n017t5pt&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/pg8pbvcozyz6mg5twekdw/MAI-2.19-FINANCIAL-APPLICATIONS_solutions.pdf?rlkey=by7q6hmcp1fblg0u5cpti6wie&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "fun-lines",
+   "name": "Equations of straight lines",
    "topic": "fun",
    "tier": 1,
-   "can": "Gradient, equation of a line, parallel and perpendicular lines."
+   "can": "Find gradients and intercepts, and write lines in y = mx + c, ax + by + d = 0 and point-gradient form.",
+   "syllabus": "2.1",
+   "sheets": [
+    {
+     "label": "MAI 2.1 Lines",
+     "url": "https://www.dropbox.com/scl/fi/77dy5tse0ce017athben2/MAI-2.1-LINES.pdf?rlkey=x6jgtrcaf35e1fq03b1qvz81m&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/tlp591uo1r3oewgu26bft/MAI-2.1-LINES_solutions.pdf?rlkey=34ylf7gt8s9t5suqn9vofy2rc&dl=0"
+    }
+   ]
   },
   {
-   "id": "demo-models",
-   "name": "Choosing a model (sample)",
+   "id": "fun-perp",
+   "name": "Parallel and perpendicular lines",
+   "topic": "fun",
+   "tier": 1,
+   "can": "Use gradients of parallel and perpendicular lines, including the perpendicular bisector of two points.",
+   "syllabus": "2.1, 3.5",
+   "sheets": [
+    {
+     "label": "MAI 2.1 Lines",
+     "url": "https://www.dropbox.com/scl/fi/77dy5tse0ce017athben2/MAI-2.1-LINES.pdf?rlkey=x6jgtrcaf35e1fq03b1qvz81m&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/tlp591uo1r3oewgu26bft/MAI-2.1-LINES_solutions.pdf?rlkey=34ylf7gt8s9t5suqn9vofy2rc&dl=0"
+    },
+    {
+     "label": "MAI 2.18 Voronoi diagrams",
+     "url": "https://www.dropbox.com/scl/fi/i3sierv564gkw4hamzyvk/MAI-2.18-VORONOI-DIAGRAM.pdf?rlkey=o5eivvsj6v3ypvo3qscekfyf7&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/l3d26ggmxi362tu2jefr1/MAI-2.18-VORONOI-DIAGRAM_solutions.pdf?rlkey=1l221ogyk0mq75zf3fdawlg4o&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "fun-domain",
+   "name": "Functions, domain and range",
+   "topic": "fun",
+   "tier": 1,
+   "can": "Use function notation, and find the domain and range from a graph, a rule or a context.",
+   "syllabus": "2.2",
+   "sheets": [
+    {
+     "label": "MAI 2.3-2.4 Functions",
+     "url": "https://www.dropbox.com/scl/fi/ew03zyqkmj74un5gn7qon/MAI-2.3-2.4-FUNCTIONS.pdf?rlkey=8krtnkjdkk4cjil96t0j5odxh&st=ea482u93&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/x52cuhkrrk11grkx7ar6y/MAI-2.3-2.4-FUNCTIONS_solutions.pdf?rlkey=mtx3wkmbf5bhkdrwtud2sx439&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "fun-inverse",
+   "name": "Inverse functions",
    "topic": "fun",
    "tier": 2,
-   "can": "Fit linear, quadratic or exponential models with the GDC and interpret them."
+   "can": "Find and use an inverse function and its graph as the reflection in y = x.",
+   "syllabus": "2.2",
+   "sheets": [
+    {
+     "label": "MAI 2.3-2.4 Functions",
+     "url": "https://www.dropbox.com/scl/fi/ew03zyqkmj74un5gn7qon/MAI-2.3-2.4-FUNCTIONS.pdf?rlkey=8krtnkjdkk4cjil96t0j5odxh&st=ea482u93&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/x52cuhkrrk11grkx7ar6y/MAI-2.3-2.4-FUNCTIONS_solutions.pdf?rlkey=mtx3wkmbf5bhkdrwtud2sx439&dl=0"
+    }
+   ]
   },
   {
-   "id": "demo-trig",
-   "name": "Right-angled and non-right trig (sample)",
+   "id": "fun-gdc-graph",
+   "name": "Graphs on the GDC",
+   "topic": "fun",
+   "tier": 1,
+   "can": "Sketch from the GDC and find intercepts, intersections, maxima, minima and asymptotes.",
+   "syllabus": "2.3, 2.4",
+   "sheets": [
+    {
+     "label": "MAI 2.3-2.4 Functions",
+     "url": "https://www.dropbox.com/scl/fi/ew03zyqkmj74un5gn7qon/MAI-2.3-2.4-FUNCTIONS.pdf?rlkey=8krtnkjdkk4cjil96t0j5odxh&st=ea482u93&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/x52cuhkrrk11grkx7ar6y/MAI-2.3-2.4-FUNCTIONS_solutions.pdf?rlkey=mtx3wkmbf5bhkdrwtud2sx439&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "fun-quad",
+   "name": "Quadratic functions",
+   "topic": "fun",
+   "tier": 2,
+   "can": "Find the vertex, axis of symmetry and zeros of a quadratic, and use them in context.",
+   "syllabus": "2.4, 2.5",
+   "sheets": [
+    {
+     "label": "MAI 2.2 Quadratics",
+     "url": "https://www.dropbox.com/scl/fi/ps2z4wtd3qoorf29n4lel/MAI-2.2-QUADRATICS.pdf?rlkey=l36ti9f6dhplcybk97xe5onhr&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/rtv65iax0lg0hemxp7a9k/MAI-2.2-QUADRATICS_solutions.pdf?rlkey=gd99i8x7ytl26b1mdk7y3vhys&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "fun-model-linear",
+   "name": "Linear and piecewise linear models",
+   "topic": "fun",
+   "tier": 2,
+   "can": "Build and use linear and piecewise linear models, and interpret the gradient and intercept.",
+   "syllabus": "2.5",
+   "sheets": [
+    {
+     "label": "MAI 2.13-2.14 Polynomial models",
+     "url": "https://www.dropbox.com/scl/fi/vlitlflkl5wegm2cas4fo/MAI-2.13-2.14-POLYNOMIAL-MODELS.pdf?rlkey=awzy7cwsuo1ie0sst4ch1perp&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/9e6v19vh578tyumbtaupe/MAI-2.13-2.14-POLYNOMIAL-MODELS_solutions.pdf?rlkey=7xv1brpkdwdd4lqombxxpk285&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "fun-model-poly",
+   "name": "Quadratic and cubic models",
+   "topic": "fun",
+   "tier": 2,
+   "can": "Set up and use quadratic and cubic models, including fitting them with the GDC.",
+   "syllabus": "2.5",
+   "sheets": [
+    {
+     "label": "MAI 2.13-2.14 Polynomial models",
+     "url": "https://www.dropbox.com/scl/fi/vlitlflkl5wegm2cas4fo/MAI-2.13-2.14-POLYNOMIAL-MODELS.pdf?rlkey=awzy7cwsuo1ie0sst4ch1perp&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/9e6v19vh578tyumbtaupe/MAI-2.13-2.14-POLYNOMIAL-MODELS_solutions.pdf?rlkey=7xv1brpkdwdd4lqombxxpk285&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "fun-model-exp",
+   "name": "Exponential models",
+   "topic": "fun",
+   "tier": 2,
+   "can": "Use growth and decay models like y = ka^x + c and y = ke^(rx) + c, including the asymptote.",
+   "syllabus": "2.5",
+   "sheets": [
+    {
+     "label": "MAI 2.15-2.16 Power and exponential models",
+     "url": "https://www.dropbox.com/scl/fi/ti5zq4mqx9zhvqw2qowz9/MAI-2.15-2.16-POWER-AND-EXPONENTIAL-MODELS.pdf?rlkey=1y3qlx3dnwpgh8skfefftklf5&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/07moz7mvgfka5t7kj4b2f/MAI-2.15-2.16-POWER-AND-EXPONENTIAL-MODELS_solutions.pdf?rlkey=0yv7bfle9coiy00v7up45j47g&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "fun-model-var",
+   "name": "Direct and inverse variation",
+   "topic": "fun",
+   "tier": 3,
+   "can": "Model with y = ax^n (direct and inverse variation) and find the constants.",
+   "syllabus": "2.5",
+   "sheets": [
+    {
+     "label": "MAI 2.15-2.16 Power and exponential models",
+     "url": "https://www.dropbox.com/scl/fi/ti5zq4mqx9zhvqw2qowz9/MAI-2.15-2.16-POWER-AND-EXPONENTIAL-MODELS.pdf?rlkey=1y3qlx3dnwpgh8skfefftklf5&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/07moz7mvgfka5t7kj4b2f/MAI-2.15-2.16-POWER-AND-EXPONENTIAL-MODELS_solutions.pdf?rlkey=0yv7bfle9coiy00v7up45j47g&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "fun-model-sin",
+   "name": "Sinusoidal models",
+   "topic": "fun",
+   "tier": 2,
+   "can": "Use y = a sin(bx) + d and y = a cos(bx) + d: amplitude, period, principal axis, in context.",
+   "syllabus": "2.5",
+   "sheets": [
+    {
+     "label": "MAI 2.17 Sinusoidal model",
+     "url": "https://www.dropbox.com/scl/fi/1vvsv2lqwceoo3gav7wl7/MAI-2.17-SINUSOIDAL-MODEL.pdf?rlkey=u2dn32wag6v96y7cjtiodv5bb&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/2m6r853vxrltapu9w49nt/MAI-2.17-SINUSOIDAL-MODEL_solutions.pdf?rlkey=73w1d59t08jne2c9z190vjr90&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "fun-modelling",
+   "name": "Choosing and testing a model",
+   "topic": "fun",
+   "tier": 3,
+   "can": "Choose a model from data or a context, find its parameters, and judge how reasonable it is.",
+   "syllabus": "2.6",
+   "sheets": [
+    {
+     "label": "MAI 2.13-2.14 Polynomial models",
+     "url": "https://www.dropbox.com/scl/fi/vlitlflkl5wegm2cas4fo/MAI-2.13-2.14-POLYNOMIAL-MODELS.pdf?rlkey=awzy7cwsuo1ie0sst4ch1perp&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/9e6v19vh578tyumbtaupe/MAI-2.13-2.14-POLYNOMIAL-MODELS_solutions.pdf?rlkey=7xv1brpkdwdd4lqombxxpk285&dl=0"
+    },
+    {
+     "label": "MAI 2.15-2.16 Power and exponential models",
+     "url": "https://www.dropbox.com/scl/fi/ti5zq4mqx9zhvqw2qowz9/MAI-2.15-2.16-POWER-AND-EXPONENTIAL-MODELS.pdf?rlkey=1y3qlx3dnwpgh8skfefftklf5&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/07moz7mvgfka5t7kj4b2f/MAI-2.15-2.16-POWER-AND-EXPONENTIAL-MODELS_solutions.pdf?rlkey=0yv7bfle9coiy00v7up45j47g&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "geo-3d",
+   "name": "Points and angles in 3D",
+   "topic": "geo",
+   "tier": 2,
+   "can": "Find distances and midpoints in 3D, and the angle between a line and a plane.",
+   "syllabus": "3.1",
+   "sheets": [
+    {
+     "label": "MAI 3.1-3.4 3D geometry, triangles",
+     "url": "https://www.dropbox.com/scl/fi/tvf4d3o7tixeez4qdafex/MAI-3.1-3.4-3D-GEOMETRY-TRIANGLES.pdf?rlkey=iqvivlsesvp2zkev5o3c7k3m1&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/0q994echtsk3c46r5f0of/MAI-3.1-3.4-3D-GEOMETRY-TRIANGLES_solutions.pdf?rlkey=wv2xhybdx334fbx0xnuwpminq&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "geo-solids",
+   "name": "Volume and surface area",
    "topic": "geo",
    "tier": 1,
-   "can": "Sine rule, cosine rule, area of a triangle, angles of elevation."
+   "can": "Find the volume and surface area of prisms, pyramids, cones, spheres and composite solids.",
+   "syllabus": "3.1",
+   "sheets": [
+    {
+     "label": "MAI 3.1-3.4 3D geometry, triangles",
+     "url": "https://www.dropbox.com/scl/fi/tvf4d3o7tixeez4qdafex/MAI-3.1-3.4-3D-GEOMETRY-TRIANGLES.pdf?rlkey=iqvivlsesvp2zkev5o3c7k3m1&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/0q994echtsk3c46r5f0of/MAI-3.1-3.4-3D-GEOMETRY-TRIANGLES_solutions.pdf?rlkey=wv2xhybdx334fbx0xnuwpminq&dl=0"
+    }
+   ]
   },
   {
-   "id": "demo-stats",
-   "name": "Summary statistics (sample)",
+   "id": "geo-right",
+   "name": "Right-angled trigonometry",
+   "topic": "geo",
+   "tier": 1,
+   "can": "Use Pythagoras and sin, cos and tan in right-angled triangles, including in 3D.",
+   "syllabus": "3.2",
+   "sheets": [
+    {
+     "label": "MAI 3.1-3.4 3D geometry, triangles",
+     "url": "https://www.dropbox.com/scl/fi/tvf4d3o7tixeez4qdafex/MAI-3.1-3.4-3D-GEOMETRY-TRIANGLES.pdf?rlkey=iqvivlsesvp2zkev5o3c7k3m1&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/0q994echtsk3c46r5f0of/MAI-3.1-3.4-3D-GEOMETRY-TRIANGLES_solutions.pdf?rlkey=wv2xhybdx334fbx0xnuwpminq&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "geo-sine-cosine",
+   "name": "Sine rule and cosine rule",
+   "topic": "geo",
+   "tier": 1,
+   "can": "Choose and use the sine or cosine rule to find a side or an angle.",
+   "syllabus": "3.2",
+   "sheets": [
+    {
+     "label": "MAI 3.1-3.4 3D geometry, triangles",
+     "url": "https://www.dropbox.com/scl/fi/tvf4d3o7tixeez4qdafex/MAI-3.1-3.4-3D-GEOMETRY-TRIANGLES.pdf?rlkey=iqvivlsesvp2zkev5o3c7k3m1&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/0q994echtsk3c46r5f0of/MAI-3.1-3.4-3D-GEOMETRY-TRIANGLES_solutions.pdf?rlkey=wv2xhybdx334fbx0xnuwpminq&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "geo-tri-area",
+   "name": "Area of a triangle",
+   "topic": "geo",
+   "tier": 1,
+   "can": "Use area = ½ab sin C, including working back to a side or an angle.",
+   "syllabus": "3.2",
+   "sheets": [
+    {
+     "label": "MAI 3.1-3.4 3D geometry, triangles",
+     "url": "https://www.dropbox.com/scl/fi/tvf4d3o7tixeez4qdafex/MAI-3.1-3.4-3D-GEOMETRY-TRIANGLES.pdf?rlkey=iqvivlsesvp2zkev5o3c7k3m1&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/0q994echtsk3c46r5f0of/MAI-3.1-3.4-3D-GEOMETRY-TRIANGLES_solutions.pdf?rlkey=wv2xhybdx334fbx0xnuwpminq&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "geo-bearings",
+   "name": "Elevation, depression and bearings",
+   "topic": "geo",
+   "tier": 2,
+   "can": "Draw the diagram and solve problems with angles of elevation and depression and bearings.",
+   "syllabus": "3.3",
+   "sheets": [
+    {
+     "label": "MAI 3.1-3.4 3D geometry, triangles",
+     "url": "https://www.dropbox.com/scl/fi/tvf4d3o7tixeez4qdafex/MAI-3.1-3.4-3D-GEOMETRY-TRIANGLES.pdf?rlkey=iqvivlsesvp2zkev5o3c7k3m1&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/0q994echtsk3c46r5f0of/MAI-3.1-3.4-3D-GEOMETRY-TRIANGLES_solutions.pdf?rlkey=wv2xhybdx334fbx0xnuwpminq&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "geo-arcs",
+   "name": "Arcs and sectors",
+   "topic": "geo",
+   "tier": 2,
+   "can": "Find arc length and sector area with the angle in degrees.",
+   "syllabus": "3.4",
+   "sheets": [
+    {
+     "label": "MAI 3.5 Arcs and sectors",
+     "url": "https://www.dropbox.com/scl/fi/gy8x2uzj47xym053eqmzf/MAI-3.5-ARCS-AND-SECTORS.pdf?rlkey=oqlxf1ie5caegzvxnf3v27dwq&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/nxz14uj8eq2zfkam6ladc/MAI-3.5-ARCS-AND-SECTORS_solutions.pdf?rlkey=76gu3hshhu6mst5qbjgwt722b&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "geo-voronoi",
+   "name": "Voronoi diagrams",
+   "topic": "geo",
+   "tier": 2,
+   "can": "Read and complete Voronoi diagrams, and find the equation of an edge.",
+   "syllabus": "3.6",
+   "sheets": [
+    {
+     "label": "MAI 2.18 Voronoi diagrams",
+     "url": "https://www.dropbox.com/scl/fi/i3sierv564gkw4hamzyvk/MAI-2.18-VORONOI-DIAGRAM.pdf?rlkey=o5eivvsj6v3ypvo3qscekfyf7&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/l3d26ggmxi362tu2jefr1/MAI-2.18-VORONOI-DIAGRAM_solutions.pdf?rlkey=1l221ogyk0mq75zf3fdawlg4o&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "geo-voronoi-more",
+   "name": "Voronoi: new sites and largest empty circle",
+   "topic": "geo",
+   "tier": 3,
+   "can": "Add a site to a Voronoi diagram and solve the \"toxic waste dump\" problem.",
+   "syllabus": "3.6",
+   "sheets": [
+    {
+     "label": "MAI 2.18 Voronoi diagrams",
+     "url": "https://www.dropbox.com/scl/fi/i3sierv564gkw4hamzyvk/MAI-2.18-VORONOI-DIAGRAM.pdf?rlkey=o5eivvsj6v3ypvo3qscekfyf7&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/l3d26ggmxi362tu2jefr1/MAI-2.18-VORONOI-DIAGRAM_solutions.pdf?rlkey=1l221ogyk0mq75zf3fdawlg4o&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "sta-data",
+   "name": "Sampling and data",
+   "topic": "sta",
+   "tier": 2,
+   "can": "Name the type of data and the sampling method, and comment on reliability and bias.",
+   "syllabus": "4.1",
+   "sheets": [
+    {
+     "label": "MAI 4.1-4.3 Descriptive statistics",
+     "url": "https://www.dropbox.com/scl/fi/erb6g0h0lmhhl7olxqrrh/MAI-4.1-4.3-DESCRIPTIVE-STATISTICS.pdf?rlkey=em8autfi1muqlr9qtxggv86g6&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/lue1cvmdsg3vbeag1x2vq/MAI-4.1-4.3-DESCRIPTIVE-STATISTICS_solutions.pdf?rlkey=pgt72q72nmwcs6ppdm6psrs7i&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "sta-measures",
+   "name": "Averages and spread",
    "topic": "sta",
    "tier": 1,
-   "can": "Mean, median, quartiles and standard deviation with the GDC; box plots and outliers."
+   "can": "Find the mean, median, mode, quartiles, range and standard deviation, including from frequency tables, with the GDC.",
+   "syllabus": "4.3",
+   "sheets": [
+    {
+     "label": "MAI 4.1-4.3 Descriptive statistics",
+     "url": "https://www.dropbox.com/scl/fi/erb6g0h0lmhhl7olxqrrh/MAI-4.1-4.3-DESCRIPTIVE-STATISTICS.pdf?rlkey=em8autfi1muqlr9qtxggv86g6&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/lue1cvmdsg3vbeag1x2vq/MAI-4.1-4.3-DESCRIPTIVE-STATISTICS_solutions.pdf?rlkey=pgt72q72nmwcs6ppdm6psrs7i&dl=0"
+    }
+   ]
   },
   {
-   "id": "demo-prob",
-   "name": "Probability with diagrams (sample)",
+   "id": "sta-graphs",
+   "name": "Box plots, outliers and cumulative frequency",
+   "topic": "sta",
+   "tier": 1,
+   "can": "Draw and read box plots, cumulative frequency graphs and histograms, and test for outliers.",
+   "syllabus": "4.1, 4.2",
+   "sheets": [
+    {
+     "label": "MAI 4.1-4.3 Descriptive statistics",
+     "url": "https://www.dropbox.com/scl/fi/erb6g0h0lmhhl7olxqrrh/MAI-4.1-4.3-DESCRIPTIVE-STATISTICS.pdf?rlkey=em8autfi1muqlr9qtxggv86g6&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/lue1cvmdsg3vbeag1x2vq/MAI-4.1-4.3-DESCRIPTIVE-STATISTICS_solutions.pdf?rlkey=pgt72q72nmwcs6ppdm6psrs7i&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "sta-pearson",
+   "name": "Correlation",
+   "topic": "sta",
+   "tier": 1,
+   "can": "Describe correlation from a scatter diagram and find and interpret Pearson's r.",
+   "syllabus": "4.4",
+   "sheets": [
+    {
+     "label": "MAI 4.4 Linear regression",
+     "url": "https://www.dropbox.com/scl/fi/twu4cpudlgy2k7ebwhmy7/MAI-4.4-LINEAR-REGRESSION.pdf?rlkey=35gcmggsm8ns5mwzhlgc0dz86&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/maqsrz2sed6s8ithppins/MAI-4.4-LINEAR-REGRESSION_solutions.pdf?rlkey=gd8tdemf31plg0cn1loo4qj30&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "sta-regression",
+   "name": "Regression line",
+   "topic": "sta",
+   "tier": 1,
+   "can": "Find the y on x regression line with the GDC, predict, and say when a prediction is reliable.",
+   "syllabus": "4.4",
+   "sheets": [
+    {
+     "label": "MAI 4.4 Linear regression",
+     "url": "https://www.dropbox.com/scl/fi/twu4cpudlgy2k7ebwhmy7/MAI-4.4-LINEAR-REGRESSION.pdf?rlkey=35gcmggsm8ns5mwzhlgc0dz86&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/maqsrz2sed6s8ithppins/MAI-4.4-LINEAR-REGRESSION_solutions.pdf?rlkey=gd8tdemf31plg0cn1loo4qj30&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "sta-spearman",
+   "name": "Spearman's rank correlation",
    "topic": "sta",
    "tier": 2,
-   "can": "Venn diagrams, tree diagrams and sample spaces."
+   "can": "Rank data, find Spearman's rank and compare it with Pearson's r.",
+   "syllabus": "4.10",
+   "sheets": [
+    {
+     "label": "MAI 4.4 Linear regression",
+     "url": "https://www.dropbox.com/scl/fi/twu4cpudlgy2k7ebwhmy7/MAI-4.4-LINEAR-REGRESSION.pdf?rlkey=35gcmggsm8ns5mwzhlgc0dz86&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/maqsrz2sed6s8ithppins/MAI-4.4-LINEAR-REGRESSION_solutions.pdf?rlkey=gd8tdemf31plg0cn1loo4qj30&dl=0"
+    }
+   ]
   },
   {
-   "id": "demo-diff",
-   "name": "Derivatives and tangents (sample)",
+   "id": "sta-venn",
+   "name": "Probability with Venn diagrams and tables",
+   "topic": "sta",
+   "tier": 1,
+   "can": "Find probabilities from sample spaces, Venn diagrams and two-way tables, and the expected number of outcomes.",
+   "syllabus": "4.5, 4.6",
+   "sheets": [
+    {
+     "label": "MAI 4.5-4.7 Probability I (Venn diagrams, tables)",
+     "url": "https://www.dropbox.com/scl/fi/06m9pc3io8u3akjewtx2t/MAI-4.5-4.7-PROBABILITY-I-VENN-DIAGRAMS-TABLES.pdf?rlkey=whpf6td7bsirzu210wwioshko&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/ryod355x5tzruvfi30cjp/MAI-4.5-4.7-PROBABILITY-I-VENN-DIAGRAMS-TABLES-_solutions.pdf?rlkey=an86wr757v0gfwj2a3sr55cra&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "sta-tree",
+   "name": "Tree diagrams and conditional probability",
+   "topic": "sta",
+   "tier": 1,
+   "can": "Use tree diagrams, conditional probability and independence.",
+   "syllabus": "4.6",
+   "sheets": [
+    {
+     "label": "MAI 4.8 Probability II (tree diagrams)",
+     "url": "https://www.dropbox.com/scl/fi/4nxhxz806njs37wlj7lfx/MAI-4.8-PROBABILITY-II-TREE-DIAGRAMS.pdf?rlkey=iuwbfo4b52w2744rf9lpityfr&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/nur9ir2xzf4uvfr3zudw5/MAI-4.8-PROBABILITY-II-TREE-DIAGRAMS-_solutions.pdf?rlkey=3zf9qmb32c1v4zhe32tbmmvki&dl=0"
+    },
+    {
+     "label": "MAI 4.5-4.7 Probability I (Venn diagrams, tables)",
+     "url": "https://www.dropbox.com/scl/fi/06m9pc3io8u3akjewtx2t/MAI-4.5-4.7-PROBABILITY-I-VENN-DIAGRAMS-TABLES.pdf?rlkey=whpf6td7bsirzu210wwioshko&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/ryod355x5tzruvfi30cjp/MAI-4.5-4.7-PROBABILITY-I-VENN-DIAGRAMS-TABLES-_solutions.pdf?rlkey=an86wr757v0gfwj2a3sr55cra&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "sta-discrete",
+   "name": "Discrete random variables",
+   "topic": "sta",
+   "tier": 2,
+   "can": "Complete a probability distribution, find E(X), and decide whether a game is fair.",
+   "syllabus": "4.7",
+   "sheets": [
+    {
+     "label": "MAI 4.9 Discrete distributions",
+     "url": "https://www.dropbox.com/scl/fi/8t2v7xvol1kn2ffocoxef/MAI-4.9-DISCRETE-DISTRIBUTIONS.pdf?rlkey=euciwm2y51f1fww0hctz4xqqs&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/9hui30wyq35vxowda9rpe/MAI-4.9-DISCRETE-DISTRIBUTIONS_solutions.pdf?rlkey=yahqzimkoxlpncdeungw6bqyb&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "sta-binomial",
+   "name": "Binomial distribution",
+   "topic": "sta",
+   "tier": 1,
+   "can": "Recognise a binomial situation and find probabilities, the mean and the variance with the GDC.",
+   "syllabus": "4.8",
+   "sheets": [
+    {
+     "label": "MAI 4.10 Binomial distribution",
+     "url": "https://www.dropbox.com/scl/fi/p9mbe35qkvg7pa9zfcmsc/MAI-4.10-BINOMIAL-DISTRIBUTION.pdf?rlkey=payefejfmb7ht71jcm71ikhrg&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/ldfow6g50rger6vqap3nc/MAI-4.10-BINOMIAL-DISTRIBUTION_solutions.pdf?rlkey=uqef73wpvfn9tggjelopsuzz5&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "sta-normal",
+   "name": "Normal distribution",
+   "topic": "sta",
+   "tier": 1,
+   "can": "Find normal probabilities and use inverse normal to find a value, with a sketch.",
+   "syllabus": "4.9",
+   "sheets": [
+    {
+     "label": "MAI 4.11 Normal distribution",
+     "url": "https://www.dropbox.com/scl/fi/w5ph7lfpm6xn5bmkhv3ly/MAI-4.11-NORMAL-DISTRIBUTION.pdf?rlkey=2vtpcoaghbiy2m0ql2loc5gva&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/incxjowx4xuybe93rbozl/MAI-4.11-NORMAL-DISTRIBUTION_solutions.pdf?rlkey=actrq2x1y9gu7r6k1cqh9oc8j&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "sta-chi-indep",
+   "name": "χ² test for independence",
+   "topic": "sta",
+   "tier": 1,
+   "can": "Write hypotheses, find expected frequencies and degrees of freedom, run the test and conclude.",
+   "syllabus": "4.11",
+   "sheets": [
+    {
+     "label": "MAI 4.18-4.19 Chi-square tests",
+     "url": "https://www.dropbox.com/scl/fi/yzswpto7leotrhwv51e7s/MAI-4.18-4.19-CHI-SQUARE-TESTS.pdf?rlkey=8cqhk6ys3o8gmspsz25k9j7r2&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/8leycwy1346i2byqduq21/MAI-4.18-4.19-CHI-SQUARED-TESTS_solutions.pdf?rlkey=gsi6gci38gq8pvk6trd1756kl&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "sta-chi-gof",
+   "name": "χ² goodness of fit test",
+   "topic": "sta",
+   "tier": 2,
+   "can": "Find expected frequencies from a given distribution, run the test and conclude.",
+   "syllabus": "4.11",
+   "sheets": [
+    {
+     "label": "MAI 4.18-4.19 Chi-square tests",
+     "url": "https://www.dropbox.com/scl/fi/yzswpto7leotrhwv51e7s/MAI-4.18-4.19-CHI-SQUARE-TESTS.pdf?rlkey=8cqhk6ys3o8gmspsz25k9j7r2&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/8leycwy1346i2byqduq21/MAI-4.18-4.19-CHI-SQUARED-TESTS_solutions.pdf?rlkey=gsi6gci38gq8pvk6trd1756kl&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "sta-ttest",
+   "name": "t-test for two means",
+   "topic": "sta",
+   "tier": 2,
+   "can": "Write hypotheses, run a two-sample t-test on the GDC and conclude, one- or two-tailed.",
+   "syllabus": "4.11",
+   "sheets": [
+    {
+     "label": "MAI 4.16-4.17 Hypothesis test for two means",
+     "url": "https://www.dropbox.com/scl/fi/vspxua9fltfhlwbazxaaa/MAI-4.16-4.17-HYPOTHESIS-TEST-FOR-TWO-MEANS.pdf?rlkey=6jgypu5slfu9zv0cs8r9ujawe&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/d6e7h491e8kngzqtjji13/MAI-4.16-4.17-HYPOTHESIS-TEST-FOR-TWO-MEANS_solutions.pdf?rlkey=9pr4066bo2zoe704qcjcyt2tz&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "cal-diff",
+   "name": "Differentiating powers of x",
+   "topic": "cal",
+   "tier": 1,
+   "can": "Find derivatives of ax^n, including negative powers, and interpret dy/dx as a rate of change.",
+   "syllabus": "5.1, 5.3",
+   "sheets": [
+    {
+     "label": "MAI 5.2-5.3 Derivatives, tangent and normal",
+     "url": "https://www.dropbox.com/scl/fi/c9494hx3dsz58zt4nvpss/MAI-5.2-5.3-BASIC-DERIVATIVES-TANGENT-AND-NORMAL.pdf?rlkey=qa1hhrz6cu35behb5a841ax2i&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/gpa2n2lqxgsuhxi9b9jil/MAI-5.2-5.3-BASIC-DERIVATIVES-TANGENT-AND-NORMAL_solutions.pdf?rlkey=2pxe02593c519t5y23jp9a9jg&dl=0"
+    },
+    {
+     "label": "MAI 5.1 The limit",
+     "url": "https://www.dropbox.com/scl/fi/jpj23hqr3yx5eftbq9qkj/MAI-5.1-THE-CONCEPT-OF-THE-LIMIT.pdf?rlkey=6hftmaup4lx64nztpkybarsw6&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/m6t5xh2fvzkdndug4vema/MAI-5.1-THE-CONCEPT-OF-THE-LIMIT_solutions.pdf?rlkey=y53xco47jfm90l246dyo3gqhp&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "cal-tangent",
+   "name": "Tangents and normals",
+   "topic": "cal",
+   "tier": 1,
+   "can": "Find the gradient at a point and the equations of the tangent and the normal.",
+   "syllabus": "5.4",
+   "sheets": [
+    {
+     "label": "MAI 5.2-5.3 Derivatives, tangent and normal",
+     "url": "https://www.dropbox.com/scl/fi/c9494hx3dsz58zt4nvpss/MAI-5.2-5.3-BASIC-DERIVATIVES-TANGENT-AND-NORMAL.pdf?rlkey=qa1hhrz6cu35behb5a841ax2i&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/gpa2n2lqxgsuhxi9b9jil/MAI-5.2-5.3-BASIC-DERIVATIVES-TANGENT-AND-NORMAL_solutions.pdf?rlkey=2pxe02593c519t5y23jp9a9jg&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "cal-stationary",
+   "name": "Increasing, decreasing and stationary points",
+   "topic": "cal",
+   "tier": 1,
+   "can": "Find where a function increases or decreases, and find and classify its maxima and minima.",
+   "syllabus": "5.2, 5.6",
+   "sheets": [
+    {
+     "label": "MAI 5.4 Increasing, decreasing, max and min",
+     "url": "https://www.dropbox.com/scl/fi/2sk6dml3h0f7fbxykv5ei/MAI-5.4-MONOTONY-MAX-MIN.pdf?rlkey=qsb3eytne4lqpp03sh6kao3ab&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/uqifn27mr0tb61zp6a8wf/MAI-5.4-MONOTONY-MAX-MIN_solutions.pdf?rlkey=jm2i3r2bky5oy7mhihw53pya3&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "cal-optimise",
+   "name": "Optimisation",
    "topic": "cal",
    "tier": 2,
-   "can": "Differentiate polynomials and find the equation of a tangent.",
-   "locked": true
+   "can": "Set up a function from a context and use calculus to find the maximum or minimum.",
+   "syllabus": "5.7",
+   "sheets": [
+    {
+     "label": "MAI 5.5 Optimisation",
+     "url": "https://www.dropbox.com/scl/fi/u9t2upbb2x3uq4ctf6yhj/MAI-5.5-OPTIMIZATION.pdf?rlkey=ahrbtyvhhew9vedxh6gbodbg5&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/x6jgtrcaf35e1fq03b1qvz81m/MAI-5.5-OPTIMIZATION_solutions.pdf?rlkey=sg6cejehjj8yj5ea504fje1bs&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "cal-integrate",
+   "name": "Integration",
+   "topic": "cal",
+   "tier": 2,
+   "can": "Integrate ax^n, and find f(x) from f'(x) and a point.",
+   "syllabus": "5.5",
+   "sheets": [
+    {
+     "label": "MAI 5.10-5.13 Integrals and areas",
+     "url": "https://www.dropbox.com/scl/fi/kn9q3oxp1xaoq7vcndfeq/MAI-5.10-5.13-BASIC-INTEGRALS-AREAS.pdf?rlkey=la4o9ekzvmoov7hhakd1c1tff&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/3wxp3uzo5k5kx2dzfp9mx/MAI-5.10-5.13-BASIC-INTEGRALS-AREAS_solutions.pdf?rlkey=kq7caqr7ye2d7neaoyj7bfs66&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "cal-area",
+   "name": "Definite integrals and area",
+   "topic": "cal",
+   "tier": 1,
+   "can": "Find a definite integral and the area under a curve, with the GDC.",
+   "syllabus": "5.5",
+   "sheets": [
+    {
+     "label": "MAI 5.10-5.13 Integrals and areas",
+     "url": "https://www.dropbox.com/scl/fi/kn9q3oxp1xaoq7vcndfeq/MAI-5.10-5.13-BASIC-INTEGRALS-AREAS.pdf?rlkey=la4o9ekzvmoov7hhakd1c1tff&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/3wxp3uzo5k5kx2dzfp9mx/MAI-5.10-5.13-BASIC-INTEGRALS-AREAS_solutions.pdf?rlkey=kq7caqr7ye2d7neaoyj7bfs66&dl=0"
+    }
+   ]
+  },
+  {
+   "id": "cal-trapezium",
+   "name": "Trapezoidal rule",
+   "topic": "cal",
+   "tier": 2,
+   "can": "Estimate an area with the trapezoidal rule and say whether it is an over- or underestimate.",
+   "syllabus": "5.8",
+   "sheets": [
+    {
+     "label": "MAI 5.10-5.13 Integrals and areas",
+     "url": "https://www.dropbox.com/scl/fi/kn9q3oxp1xaoq7vcndfeq/MAI-5.10-5.13-BASIC-INTEGRALS-AREAS.pdf?rlkey=la4o9ekzvmoov7hhakd1c1tff&dl=0",
+     "sol": "https://www.dropbox.com/scl/fi/3wxp3uzo5k5kx2dzfp9mx/MAI-5.10-5.13-BASIC-INTEGRALS-AREAS_solutions.pdf?rlkey=kq7caqr7ye2d7neaoyj7bfs66&dl=0"
+    }
+   ]
   }
  ],
- "aiCourse": "IB Mathematics: Applications and Interpretation SL"
+ "aiCourse": "IB Mathematics: Applications and Interpretation SL",
+ "aiExtra": "Students use the TI-Nspire CX II calculator."
 }

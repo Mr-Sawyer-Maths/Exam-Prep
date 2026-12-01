@@ -64,6 +64,7 @@ def single(course_path, out_path):
     c = json.loads(pathlib.Path(course_path).read_text(encoding='utf-8'))
     html = HEAD.format(title=c.get('appTitle', 'Retrieval practice'), css=CSS, js=JS,
                        course=blob(c), classes=blob(classes_for(c['id'])))
+    pathlib.Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     pathlib.Path(out_path).write_text(html, encoding='utf-8')
     return out_path
 

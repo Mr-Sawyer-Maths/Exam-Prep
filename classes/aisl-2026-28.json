@@ -1,39 +1,36 @@
 {
  "id": "aisl-2026-28",
- "course": "ib-aisl-preview",
+ "course": "ib-aisl",
  "name": "Year 12 AI SL (exams May 2028)",
- "_note": "No student names. 'taught' and 'taughtTopics' switch skills on for the class; dates drive Coming up, test focus and checkpoints. Sample values until the AI SL chat fills them in.",
+ "_note": "No student names. 'taught' and 'taughtTopics' switch skills on for the class; dates drive Coming up, test focus and checkpoints.",
  "taught": [
-  "demo-sf",
-  "demo-arith",
-  "demo-lines",
-  "demo-trig",
-  "demo-stats"
+  "num-sf",
+  "num-exp",
+  "num-gdc-solve",
+  "num-arith",
+  "num-geom",
+  "num-compound",
+  "fun-lines",
+  "fun-perp",
+  "geo-solids",
+  "geo-right",
+  "geo-sine-cosine",
+  "geo-tri-area",
+  "geo-arcs",
+  "geo-bearings",
+  "geo-3d",
+  "sta-venn",
+  "sta-tree",
+  "sta-data",
+  "sta-measures",
+  "sta-graphs"
  ],
  "taughtTopics": [],
  "dates": [
   {
-   "date": "2027-01-20",
-   "kind": "topic-test",
-   "label": "Sample topic test: Statistics",
-   "topics": [
-    "sta"
-   ]
-  },
-  {
-   "date": "2027-06-01",
-   "kind": "end-of-year",
-   "label": "End-of-Year-12 test (sample date)"
-  },
-  {
-   "date": "2027-05-01",
-   "kind": "checkpoint",
-   "label": "1 month before the end-of-Year-12 test (sample date)"
-  },
-  {
    "date": "2028-05-01",
    "kind": "exam",
-   "label": "IB exams (sample date)"
+   "label": "IB exams (May 2028)"
   }
  ]
 }
