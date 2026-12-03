@@ -28,6 +28,12 @@
  "taughtTopics": [],
  "dates": [
   {
+   "date": "2027-01-25",
+   "kind": "topic-test",
+   "label": "Topic test (Term 2 week 4; exact day set by 11 Jan)",
+   "provisional": true
+  },
+  {
    "date": "2028-05-01",
    "kind": "exam",
    "label": "IB exams (May 2028)"
