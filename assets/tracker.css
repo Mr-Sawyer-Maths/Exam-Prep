@@ -318,3 +318,16 @@ form.banner.classform p { margin: 0 0 8px; }
 .glance .weak .plain li { flex-wrap: wrap; }
 .glance .weak .plain li .why-weak { flex-basis: 100%; margin-left: 20px; }
 .glance .nm-g { flex: 1 1 auto; min-width: 0; }
+
+/* 3 Dec 2026: one marks box (scored / out of), question progress, two AI prompt buttons */
+.frac { display: inline-flex; align-items: center; gap: 2px; border: 1.5px solid var(--line); border-radius: 5px; background: var(--card); padding: 0 6px; }
+.frac:focus-within { border-color: var(--pen); }
+.frac input, .mk .frac input, .other-form .frac input { width: 3.2em; border: 0 !important; padding: 5px 2px; background: transparent; color: var(--ink); font: inherit; text-align: center; -moz-appearance: textfield; }
+.frac input::-webkit-outer-spin-button, .frac input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.frac input:focus { outline: none; }
+.frac > span { color: var(--ink-3); font-weight: 700; }
+.frac b { padding: 0 4px; }
+.other-form div.num { display: flex; flex-direction: column; gap: 2px; font-size: 0.82rem; color: var(--ink-2); }
+.other-form div.num .frac { font-size: 0.95rem; }
+.qprog { font-size: 0.85rem; color: var(--ink-2); margin: 0 0 4px; }
+.ai-line { display: flex; flex-wrap: wrap; gap: 4px 14px; }

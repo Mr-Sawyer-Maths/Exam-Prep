@@ -57,10 +57,11 @@ var CFG = Object.assign({
 if (COURSE.settings && COURSE.settings.maxSize && !COURSE.settings.thinWarning) CFG.thinWarning = COURSE.settings.maxSize;   // older course files
 var LOCALE = COURSE.locale || 'en-NZ';
 var KEY = 'retrieval-tracker:' + COURSE.id;
-COURSE.skills.forEach(function (s) { s.refs = s.refs || []; s.sheets = s.sheets || []; s.tier = s.tier || 2; s.can = s.can || ''; });
+COURSE.skills.forEach(function (s) { s.refs = s.refs || []; s.refs.forEach(function (r) { r.kind = r.kind || 'paper'; }); s.sheets = s.sheets || []; s.tier = s.tier || 2; s.can = s.can || ''; });
 var TEXT = Object.assign({
   doOne: 'Do at least one question for each skill, using the suggestions on its card, and tick every one you do.',
   linksLabel: 'Practice sheet',
+  shownFirst: 3,
   otherQuestion: 'I practised something else (another question, class work, homework…)',
   otherPlaceholder: 'e.g. Nov 2023 Paper 1 Q5, or worksheet Q1–6',
   pickLabel: 'Tick every question you did',
@@ -87,7 +88,7 @@ var RECENT = COURSE.recent || null;
 // Engine version. Students' progress is kept in the browser under the course id, so a new file with the
 // same id picks up where the old one left off. When this changes, returning students see a short
 // "updated, your progress has carried over" note listing WHATS_NEW.
-var ENGINE_VERSION = '2026-11-30', VERSION_LABEL = '30 Nov 2026 (site)';
+var ENGINE_VERSION = '2026-12-03', VERSION_LABEL = '3 Dec 2026 (site)';
 var WHATS_NEW = COURSE.whatsNew || 'Your tracker now lives on a web page and knows your class: skills switch on as your class is taught them, and your test dates show. New: Ask my AI for practice questions, tick slips (like 3 s.f. or units), record your marks, and a clearer Show my teacher page.';
 var PAPERS = COURSE.papers || {};   // optional: { "<paper key>": { qp: url, ms: url } }, referenced by a ref's "paper" field
 var SK = {}; COURSE.skills.forEach(function (s) { SK[s.id] = s; });
@@ -186,10 +187,18 @@ function showRecent() {
 // The questions to list for a skill. Kept-back ones are left out, except any already ticked (`keep`).
 // If a skill only has kept-back questions, all of them are shown so the card is never empty.
 function visibleRefs(sk, keep) {
-  if (showRecent()) return sk.refs;
-  var v = sk.refs.filter(function (r) { return !r.recent || (keep && keep.indexOf(r.id) > -1); });
-  return v.some(function (r) { return !r.recent; }) ? v : sk.refs;
+  var v = sk.refs;
+  if (!showRecent()) {
+    v = sk.refs.filter(function (r) { return !r.recent || (keep && keep.indexOf(r.id) > -1); });
+    if (!v.some(function (r) { return !r.recent; })) v = sk.refs;
+  }
+  // Sheet questions first: past paper questions show once every sheet question for the skill is logged.
+  if (!papersOpen(sk)) v = v.filter(function (r) { return r.kind !== 'paper' || (keep && keep.indexOf(r.id) > -1); });
+  return v;
 }
+function sheetRefs(sk) { return sk.refs.filter(function (r) { return r.kind === 'sheet'; }); }
+function sheetDone(sk) { var d = doneRefs(sk.id); return sheetRefs(sk).filter(function (r) { return d[r.id]; }).length; }
+function papersOpen(sk) { var n = sheetRefs(sk).length; return !n || sheetDone(sk) >= n; }
 function recentBox() {
   if (!RECENT) return '';
   var on = showRecent(), manual = state && typeof state.showRecent === 'boolean', d = recentDate();
@@ -484,31 +493,41 @@ function refItem(r, on, attr, dkey, extra) {
 function spreadTip() { return '<p class="spread">' + esc(TEXT.spreadTip) + '</p>'; }
 function pickerHTML(sk, sel, scope, key) {
   var done = doneRefs(sk.id), cnt = qCount(sel), attr = 'data-scope="' + scope + '" data-k="' + esc(key) + '"';
-  var list = visibleRefs(sk, sel.refs);
-  var fresh = list.filter(function (r) { return !done[r.id]; });
-  var sugId = fresh.length ? fresh[0].id : (list.length ? list[(S(sk.id).n || 0) % list.length].id : null);
+  var all = visibleRefs(sk, sel.refs);
+  var fresh = all.filter(function (r) { return !done[r.id]; });
+  var sugId = fresh.length ? fresh[0].id : (all.length ? all[(S(sk.id).n || 0) % all.length].id : null);
   var ticked = sel.refs.slice(); if (sel.other) ticked.push('other');
   var tipAt = cnt >= 2 ? (ticked.indexOf(sel.last) > -1 ? sel.last : ticked[ticked.length - 1]) : null;
+  // Show the next few questions not done yet (and anything ticked); the rest sit behind "Show all".
+  var openKey = scope + ':' + key, showAll = !!(ui.allQs && ui.allQs[openKey]);
+  var next = fresh.slice(0, TEXT.shownFirst).map(function (r) { return r.id; });
+  if (!next.length && sugId) next = [sugId];
+  var list = showAll ? all : all.filter(function (r) { return next.indexOf(r.id) > -1 || sel.refs.indexOf(r.id) > -1; });
   var html = list.map(function (r, i) {
     var on = sel.refs.indexOf(r.id) > -1;
     var extra = (r.id === sugId && !on ? '<span class="sug">Try this one</span>' : '') + (done[r.id] ? '<span class="done-before">Done ' + esc(fmtShort(done[r.id])) + '</span>' : '');
     return '<li>' + refItem(r, on, attr, 'pk-' + scope + '-' + key + '-' + i, extra) + (on ? marksBox(r, sel, attr, 'mk-' + scope + '-' + key + '-' + i) : '') + (tipAt === r.id ? spreadTip() : '') + '</li>';
   }).join('');
+  var nSheet = sheetRefs(sk).length, nDone = sheetDone(sk), hidden = all.length - list.length;
+  var head = '';
+  if (nSheet) head = '<p class="qprog">' + (papersOpen(sk)
+    ? 'Sheet questions all done' + (all.some(function (r) { return r.kind === 'paper'; }) ? ': past paper questions are now in the list.' + (TEXT.paperWhere ? ' ' + esc(TEXT.paperWhere) : '') : '.')
+    : 'Sheet questions done: ' + nDone + ' of ' + nSheet + '. Past paper questions appear once you’ve done them all.') + '</p>';
+  if (hidden > 0 || showAll) html += '<li><button type="button" class="btn quiet inline" data-action="allqs" data-q="' + esc(openKey) + '" data-key="aq-' + esc(openKey) + '">' + (showAll ? 'Show fewer questions' : 'Show all ' + all.length + ' questions (' + hidden + ' more)') + '</button></li>';
   var o = sel.other;
   html += '<li><button type="button" class="ref other" data-action="pick" ' + attr + ' data-ref="other" aria-pressed="' + !!o + '" data-key="pk-' + scope + '-' + key + '-o"><span class="tick" aria-hidden="true"></span><span class="line1">' + esc(TEXT.otherQuestion) + '</span></button>' +
     (o ? '<div class="other-form">' +
       '<label><span>Type of practice</span><select data-action="otherfield" data-f="cat" ' + attr + '><option value="">Choose…</option>' + PRACTICE_TYPES.map(function (c) { return '<option' + (o.cat === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label>' +
       '<label class="wide"><span>What you did</span><input type="text" maxlength="140" placeholder="' + esc(TEXT.otherPlaceholder) + '" value="' + esc(o.text) + '" data-action="otherfield" data-f="text" ' + attr + '></label>' +
       '<label class="num"><span>Questions</span><input type="number" min="1" max="50" value="' + (o.n || 1) + '" data-action="otherfield" data-f="n" ' + attr + '></label>' +
-      '<label class="num"><span>Marks <small>(optional)</small></span><input type="number" min="0" max="999" inputmode="numeric" value="' + (isNum(o.mk) ? esc(o.mk) : '') + '" data-action="otherfield" data-f="mk" ' + attr + '></label>' +
-      '<label class="num"><span>Out of</span><input type="number" min="1" max="999" inputmode="numeric" value="' + (+o.of > 0 ? esc(o.of) : '') + '" data-action="otherfield" data-f="of" ' + attr + '></label></div>' : '') +
+      '<div class="num"><span>Marks <small>(optional)</small></span><span class="frac"><input type="number" min="0" max="999" inputmode="numeric" aria-label="Marks scored" value="' + (isNum(o.mk) ? esc(o.mk) : '') + '" data-action="otherfield" data-f="mk" ' + attr + '><span aria-hidden="true">/</span><input type="number" min="1" max="999" inputmode="numeric" aria-label="Out of" value="' + (+o.of > 0 ? esc(o.of) : '') + '" data-action="otherfield" data-f="of" ' + attr + '></span></div></div>' : '') +
     (tipAt === 'other' ? spreadTip() : '') + '</li>';
-  return '<ul class="refs">' + html + '</ul>';
+  return head + '<ul class="refs">' + html + '</ul>';
 }
 function marksBox(r, sel, attr, dkey) {
   var x = (sel.marks || {})[r.id] || {};
   var of = r.marks ? '<b>' + r.marks + '</b>' : '<input type="number" min="1" max="99" inputmode="numeric" aria-label="Out of" value="' + (+x.of > 0 ? esc(x.of) : '') + '" data-action="mark" data-f="of" data-ref="' + esc(r.id) + '" ' + attr + ' data-key="' + dkey + '-of">';
-  return '<div class="mk"><label>Marks <input type="number" min="0" max="99" inputmode="numeric" value="' + (isNum(x.s) ? esc(x.s) : '') + '" data-action="mark" data-f="s" data-ref="' + esc(r.id) + '" ' + attr + ' data-key="' + dkey + '-s"></label> out of ' + of + ' <span class="note">optional</span></div>';
+  return '<div class="mk"><span>Marks</span><span class="frac"><input type="number" min="0" max="99" inputmode="numeric" aria-label="Marks scored" value="' + (isNum(x.s) ? esc(x.s) : '') + '" data-action="mark" data-f="s" data-ref="' + esc(r.id) + '" ' + attr + ' data-key="' + dkey + '-s"><span aria-hidden="true">/</span>' + of + '</span> <span class="note">optional</span></div>';
 }
 // Slip ticks and the rating buttons, shared by session cards and the Log practice box.
 function slipsHTML(sel, attr, key) {
@@ -544,7 +563,8 @@ function calcNote(sk) {
 }
 function skillBrief(sk) {
   var lines = ['Skill: ' + sk.name, 'What I should be able to do: ' + sk.can];
-  var refs = visibleRefs(sk, []).filter(function (r) { return r.summary; }).slice(0, 4);
+  var pp = sk.refs.filter(function (r) { return r.kind === 'paper' && r.summary; }), refs = [];
+  for (var i = 0; i < pp.length && refs.length < 4; i += Math.max(1, Math.floor(pp.length / 4))) refs.push(pp[i]);
   if (refs.length) {
     lines.push('The kind of exam questions on this skill (described, not quoted):');
     refs.forEach(function (r) { var bits = []; if (r.marks) bits.push(r.marks + ' marks'); if (r.note) bits.push(r.note);
@@ -569,13 +589,28 @@ function aiPrompt(list, n) {
 }
 function aiBox(key) {
   if (!ui.ai || ui.ai.key !== key) return '';
-  return '<div class="ai-box" role="status"><p><b>' + (ui.ai.copied ? 'Prompt copied.' : 'Copy this prompt.') + '</b> Paste it into the AI you use (ChatGPT, Gemini, Copilot or Claude). It gives you questions first and keeps the answers hidden until you ask.</p>' +
+  return '<div class="ai-box" role="status"><p><b>' + (ui.ai.copied ? 'Prompt copied.' : 'Copy this prompt.') + '</b> Paste it into your AI. ' + (ui.ai.tutor ? 'It works through the question with you a step at a time, then gives you a similar one to try.' : 'It gives you questions first and keeps the answers hidden until you ask.') + '</p>' +
     '<textarea class="copybox" readonly aria-label="Prompt for your AI" data-key="ai-text">' + esc(ui.ai.text) + '</textarea>' +
     '<button type="button" class="btn quiet" data-action="ai-close">Close</button></div>';
 }
-function askAI(key, list, n) {
-  var text = aiPrompt(list, n);
-  ui.ai = { key: key, text: text, copied: false };
+function tutorPrompt(sk, it) {
+  var picked = (it && it.refs || []).filter(function (id) { return sk.refs.some(function (r) { return r.id === id; }); });
+  var lines = ['I’m a student studying ' + (COURSE.aiCourse || COURSE.title) + '. Please tutor me on one question I’m working on, on this skill.', '', skillBrief(sk), '',
+    'The question: ' + (picked.length ? picked.join(', ') + ' (I’ll paste it or add a photo).' : 'I’ll paste it or add a photo.'),
+    '',
+    'How to tutor me:',
+    '- First ask me to show what I’ve tried, or where I got stuck. Don’t solve it for me.',
+    '- Work out what I’m thinking. If I’ve made a mistake, find the misconception behind it and ask me a short question that shows me the problem, rather than just telling me.',
+    '- Break the question into small steps, one at a time. Give a hint for the next step, wait for my answer, and check it before moving on.',
+    '- If a step needs an earlier skill, check that skill with a quick question first.',
+    '- Use the exam’s language and accuracy (for example, 3 significant figures) and say what earns the marks.',
+    '- When I’ve finished, ask me to explain the method back in a sentence.',
+    '- Then give me a similar question with new numbers and context, broken into parts that build up the same skills, for me to try on my own. Mark it when I share my working.'];
+  return lines.join('\n') + (COURSE.aiExtra ? '\n' + COURSE.aiExtra : '');
+}
+function askAI(key, list, n, tutorItem) {
+  var text = tutorItem ? tutorPrompt(list[0], tutorItem) : aiPrompt(list, n);
+  ui.ai = { key: key, text: text, copied: false, tutor: !!tutorItem };
   try {
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(text).then(function () { if (ui.ai && ui.ai.key === key) { ui.ai.copied = true; render(); } }, function () {});
@@ -635,7 +670,7 @@ function viewToday() {
   var rated = cur.items.filter(function (it) { return it.rating; }).length;
   var html = '<div class="session-head"><h2>Session ' + cur.n + '</h2>' +
     '<p>Do at least one question for each skill, tick what you did, then rate how it went. Started ' + relDay(cur.startedAt) + '. ' + rated + ' of ' + cur.items.length + ' rated.</p>' +
-    '<p><button type="button" class="btn" data-action="ai-session" data-key="ai-session">Ask my AI for this whole session</button></p>' + aiBox('session') + '</div>';
+    '<p><button type="button" class="btn" data-action="ai-session" data-key="ai-session">Prompt for AI to generate more questions on this session</button></p>' + aiBox('session') + '</div>';
   html += '<div class="deck">' + cur.items.map(cardHTML).join('') + '</div>';
   var canAdd = true, thin = cur.items.length >= CFG.thinWarning;
   var waiting = active().filter(function (sk) { return S(sk.id).st === 'review' && S(sk.id).due <= cur.n && !cur.items.some(function (it) { return it.id === sk.id; }); }).length;
@@ -671,8 +706,9 @@ function cardHTML(it, idx) {
     (removable ? '<button type="button" class="btn quiet x" data-action="remove" data-i="' + idx + '" aria-label="Remove ' + esc(sk.name) + ' from this session">Remove</button>' : '') +
     '<h3 id="sk-' + idx + '">' + esc(sk.name) + (sk.tier === 1 ? '<span class="core">' + esc(TIER[1]) + ' skill</span>' : '') + '</h3>' +
     '<p class="can">' + esc(sk.can) + '</p>' +
-    '<p class="ai-line"><button type="button" class="btn quiet inline" data-action="ai" data-i="' + idx + '" data-key="ai-' + idx + '">Ask my AI for questions</button></p>' + aiBox('card-' + idx) +
     '<p class="label">' + esc(TEXT.pickLabel) + '</p>' + refs + sheets +
+    '<p class="ai-line"><button type="button" class="btn quiet inline" data-action="ai-tutor" data-i="' + idx + '" data-key="ait-' + idx + '">Prompt for AI to tutor me</button>' +
+    '<button type="button" class="btn quiet inline" data-action="ai" data-i="' + idx + '" data-key="ai-' + idx + '">Prompt for AI to generate more questions</button></p>' + aiBox('card-' + idx) +
     slipsHTML(it, 'data-scope="card" data-k="' + idx + '"', 'card-' + idx) + rate +
     '</div></article>';
 }
@@ -1096,6 +1132,8 @@ document.addEventListener('click', function (e) {
       break;
     case 'ai': var ait = cur && cur.items[i]; if (ait) { askAI('card-' + i, [SK[ait.id]], 3); ui.focusKey = 'ai-text'; } break;
     case 'ai-session': if (cur) { askAI('session', cur.items.map(function (x) { return SK[x.id]; }), 2); ui.focusKey = 'ai-text'; } break;
+    case 'ai-tutor': var tit = cur && cur.items[i]; if (tit) { askAI('card-' + i, [SK[tit.id]], 1, tit); ui.focusKey = 'ai-text'; } break;
+    case 'allqs': var qk = b.getAttribute('data-q'); ui.allQs = ui.allQs || {}; ui.allQs[qk] = !ui.allQs[qk]; break;
     case 'ai-close': ui.ai = null; break;
     case 'since-clear': delete state.teacherSince; save(); break;
     case 'pickclass': ui.pickClass = true; ui.focusKey = null; break;

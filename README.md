@@ -65,6 +65,14 @@ As in the tracker design doc (hub: `backups/projects/student-retrieval-tracker/2
 
 None of these changed the shape of saved data in a way that needs a version bump: the new fields are optional and filled in by `normItem()`.
 
+## Sheet questions first (3 Dec 2026)
+
+- A skill's `refs` each have a `kind`: `sheet` (a Nikolaidis sheet question, id like `MAI 1.1 Q3`) or `paper` (a past paper question from the hub catalogue's Reference rows, M21–M24; never held-back papers). No question text, only our own one-line descriptions.
+- Past paper questions stay hidden for a skill until the student has logged every one of its sheet questions. Cards show the next three questions not done yet; "Show all" lists the rest.
+- Two prompts per card, below the links: "Prompt for AI to tutor me" (one question, step by step, then a similar question) and "Prompt for AI to generate more questions".
+- Marks are one box: scored / out of.
+- The refs are rebuilt by a script from the sheet mapping and the catalogue (hub: `exam-prep/aisl-taught.md` says where).
+
 ## Making a change
 
 1. Edit the engine, a course or a class file.
