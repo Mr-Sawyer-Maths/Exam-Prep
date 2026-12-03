@@ -192,13 +192,17 @@ function visibleRefs(sk, keep) {
     v = sk.refs.filter(function (r) { return !r.recent || (keep && keep.indexOf(r.id) > -1); });
     if (!v.some(function (r) { return !r.recent; })) v = sk.refs;
   }
-  // Sheet questions first: past paper questions show once every sheet question for the skill is logged.
-  if (!papersOpen(sk)) v = v.filter(function (r) { return r.kind !== 'paper' || (keep && keep.indexOf(r.id) > -1); });
-  return v;
+  // Starter questions first: a skill's past paper questions show once its starter sheet questions are logged.
+  // After that, the rest of the sheet and the past paper questions come mixed together.
+  if (!papersOpen(sk)) return v.filter(function (r) { return r.kind !== 'paper' || (keep && keep.indexOf(r.id) > -1); });
+  var st = v.filter(function (r) { return r.starter; }), sh = v.filter(function (r) { return r.kind === 'sheet' && !r.starter; }), pp = v.filter(function (r) { return r.kind === 'paper'; });
+  var mix = st.slice();
+  for (var i = 0; i < Math.max(sh.length, pp.length); i++) { if (pp[i]) mix.push(pp[i]); if (sh[i]) mix.push(sh[i]); }
+  return mix;
 }
-function sheetRefs(sk) { return sk.refs.filter(function (r) { return r.kind === 'sheet'; }); }
-function sheetDone(sk) { var d = doneRefs(sk.id); return sheetRefs(sk).filter(function (r) { return d[r.id]; }).length; }
-function papersOpen(sk) { var n = sheetRefs(sk).length; return !n || sheetDone(sk) >= n; }
+function starterRefs(sk) { var st = sk.refs.filter(function (r) { return r.starter; }); return st.length ? st : sk.refs.filter(function (r) { return r.kind === 'sheet'; }); }
+function starterDone(sk) { var d = doneRefs(sk.id); return starterRefs(sk).filter(function (r) { return d[r.id]; }).length; }
+function papersOpen(sk) { var n = starterRefs(sk).length; return !n || starterDone(sk) >= n; }
 function recentBox() {
   if (!RECENT) return '';
   var on = showRecent(), manual = state && typeof state.showRecent === 'boolean', d = recentDate();
@@ -378,9 +382,16 @@ function setClass(id) {
 function todayISO() { return localDate(nowISO()); }
 function daysTo(ymd) { return Math.round((new Date(ymd + 'T00:00:00') - dayStart(new Date())) / 864e5); }
 // The class's dates still to come, soonest first.
+function classDates() {
+  var k = myClass(); if (!k) return [];
+  var ds = (k.dates || []).slice();
+  if (state.examDate) ds = ds.filter(function (d) { return d.kind !== 'exam'; }).concat([{ date: state.examDate, kind: 'exam', label: 'My exams' }]);
+  return ds;
+}
+function classExam() { var k = myClass(); var e = k && (k.dates || []).filter(function (d) { return d.kind === 'exam'; })[0]; return e || null; }
 function upcoming(kinds) {
   var k = myClass(); if (!k) return [];
-  return (k.dates || []).filter(function (d) { return d.date >= todayISO() && (!kinds || kinds.indexOf(d.kind) > -1); })
+  return classDates().filter(function (d) { return d.date >= todayISO() && (!kinds || kinds.indexOf(d.kind) > -1); })
     .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
 }
 function whenText(ymd) {
@@ -408,7 +419,15 @@ function classNewsBanner() {
 function classPicker() {
   var k = myClass();
   if (!CLASSES.length) return '';
-  if (!ui.pickClass) return '<p class="note">Class: ' + (k ? esc(k.name || k.id) : 'none chosen') + ' <button type="button" class="btn quiet inline" data-action="pickclass">Change</button></p>';
+  var ce = classExam(), exam = '';
+  if (k && ce) {
+    var fmt = function (ymd) { return new Date(ymd + 'T00:00:00').toLocaleDateString(LOCALE, { month: 'long', year: 'numeric' }); };
+    exam = ui.pickExam
+      ? '<form data-form="exam" class="classform"><label for="exd">My exams start</label> <input type="date" id="exd" name="exd" value="' + esc(state.examDate || ce.date) + '"> <button class="btn primary" type="submit">Save</button> <button type="button" class="btn quiet" data-action="exam-cancel">Cancel</button>' +
+        (state.examDate ? ' <button type="button" class="btn quiet" data-action="exam-reset">Use my class’s date</button>' : '') + '<p class="note">Only change this if your exams aren’t with this class (for example, you’re a year ahead).</p></form>'
+      : '<p class="note">Exams: ' + esc(fmt(state.examDate || ce.date)) + (state.examDate ? ' (your own date)' : ' (your class’s date)') + ' <button type="button" class="btn quiet inline" data-action="pickexam">Change</button></p>';
+  }
+  if (!ui.pickClass) return '<p class="note">Class: ' + (k ? esc(k.name || k.id) : 'none chosen') + ' <button type="button" class="btn quiet inline" data-action="pickclass">Change</button></p>' + exam;
   return '<form data-form="class" class="classform"><label for="cls">Your class</label> ' + classSelect(state.classId, 'cls') +
     ' <button class="btn primary" type="submit">Save</button> <button type="button" class="btn quiet" data-action="pickclass-cancel">Cancel</button>' +
     '<p class="note">Changing class keeps all your progress. It switches on the skills your new class has been taught.</p></form>';
@@ -500,19 +519,19 @@ function pickerHTML(sk, sel, scope, key) {
   var tipAt = cnt >= 2 ? (ticked.indexOf(sel.last) > -1 ? sel.last : ticked[ticked.length - 1]) : null;
   // Show the next few questions not done yet (and anything ticked); the rest sit behind "Show all".
   var openKey = scope + ':' + key, showAll = !!(ui.allQs && ui.allQs[openKey]);
-  var next = fresh.slice(0, TEXT.shownFirst).map(function (r) { return r.id; });
+  var next = (papersOpen(sk) ? fresh.slice(0, TEXT.shownFirst) : fresh.filter(function (r) { return r.starter; })).map(function (r) { return r.id; });
   if (!next.length && sugId) next = [sugId];
   var list = showAll ? all : all.filter(function (r) { return next.indexOf(r.id) > -1 || sel.refs.indexOf(r.id) > -1; });
   var html = list.map(function (r, i) {
     var on = sel.refs.indexOf(r.id) > -1;
-    var extra = (r.id === sugId && !on ? '<span class="sug">Try this one</span>' : '') + (done[r.id] ? '<span class="done-before">Done ' + esc(fmtShort(done[r.id])) + '</span>' : '');
+    var extra = (r.starter ? '<span class="starter">Starter</span>' : '') + (r.id === sugId && !on ? '<span class="sug">Try this one</span>' : '') + (done[r.id] ? '<span class="done-before">Done ' + esc(fmtShort(done[r.id])) + '</span>' : '');
     return '<li>' + refItem(r, on, attr, 'pk-' + scope + '-' + key + '-' + i, extra) + (on ? marksBox(r, sel, attr, 'mk-' + scope + '-' + key + '-' + i) : '') + (tipAt === r.id ? spreadTip() : '') + '</li>';
   }).join('');
-  var nSheet = sheetRefs(sk).length, nDone = sheetDone(sk), hidden = all.length - list.length;
+  var nSt = starterRefs(sk).length, nDone = starterDone(sk), hidden = all.length - list.length;
   var head = '';
-  if (nSheet) head = '<p class="qprog">' + (papersOpen(sk)
-    ? 'Sheet questions all done' + (all.some(function (r) { return r.kind === 'paper'; }) ? ': past paper questions are now in the list.' + (TEXT.paperWhere ? ' ' + esc(TEXT.paperWhere) : '') : '.')
-    : 'Sheet questions done: ' + nDone + ' of ' + nSheet + '. Past paper questions appear once you’ve done them all.') + '</p>';
+  if (nSt) head = '<p class="qprog">' + (papersOpen(sk)
+    ? 'Starter questions done' + (all.some(function (r) { return r.kind === 'paper'; }) ? ', so past exam questions are now mixed in with the rest of the sheet.' + (TEXT.paperWhere ? ' ' + esc(TEXT.paperWhere) : '') : '.')
+    : 'Starter questions: ' + nDone + ' of ' + nSt + ' done. Tick each one when you’ve done it to open past exam questions.') + ' Questions you’ve ticked before are remembered, so the card suggests ones you haven’t done.</p>';
   if (hidden > 0 || showAll) html += '<li><button type="button" class="btn quiet inline" data-action="allqs" data-q="' + esc(openKey) + '" data-key="aq-' + esc(openKey) + '">' + (showAll ? 'Show fewer questions' : 'Show all ' + all.length + ' questions (' + hidden + ' more)') + '</button></li>';
   var o = sel.other;
   html += '<li><button type="button" class="ref other" data-action="pick" ' + attr + ' data-ref="other" aria-pressed="' + !!o + '" data-key="pk-' + scope + '-' + key + '-o"><span class="tick" aria-hidden="true"></span><span class="line1">' + esc(TEXT.otherQuestion) + '</span></button>' +
@@ -1135,6 +1154,9 @@ document.addEventListener('click', function (e) {
     case 'ai-tutor': var tit = cur && cur.items[i]; if (tit) { askAI('card-' + i, [SK[tit.id]], 1, tit); ui.focusKey = 'ai-text'; } break;
     case 'allqs': var qk = b.getAttribute('data-q'); ui.allQs = ui.allQs || {}; ui.allQs[qk] = !ui.allQs[qk]; break;
     case 'ai-close': ui.ai = null; break;
+    case 'pickexam': ui.pickExam = true; break;
+    case 'exam-cancel': ui.pickExam = false; break;
+    case 'exam-reset': delete state.examDate; ui.pickExam = false; save(); break;
     case 'since-clear': delete state.teacherSince; save(); break;
     case 'pickclass': ui.pickClass = true; ui.focusKey = null; break;
     case 'pickclass-cancel': ui.pickClass = false; break;
@@ -1195,6 +1217,12 @@ document.addEventListener('submit', function (e) {
     var d = f.elements.since.value;
     if (/^\d{4}-\d{2}-\d{2}$/.test(d)) state.teacherSince = d; else delete state.teacherSince;
     save(); render(); return;
+  }
+  if (kind === 'exam') {
+    e.preventDefault();
+    var xd = f.elements.exd.value, ce = classExam();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(xd) && !(ce && ce.date === xd)) state.examDate = xd; else delete state.examDate;
+    ui.pickExam = false; save(); render(); return;
   }
   if (kind === 'class') {
     e.preventDefault();

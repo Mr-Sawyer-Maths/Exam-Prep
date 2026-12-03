@@ -68,7 +68,8 @@ None of these changed the shape of saved data in a way that needs a version bump
 ## Sheet questions first (3 Dec 2026)
 
 - A skill's `refs` each have a `kind`: `sheet` (a Nikolaidis sheet question, id like `MAI 1.1 Q3`) or `paper` (a past paper question from the hub catalogue's Reference rows, M21–M24; never held-back papers). No question text, only our own one-line descriptions.
-- Past paper questions stay hidden for a skill until the student has logged every one of its sheet questions. Cards show the next three questions not done yet; "Show all" lists the rest.
+- Sheet refs flagged `starter` (the first 3–8 easier, short ones per skill) come first. Once a student has logged them, past paper questions open up, mixed in turn with the rest of the sheet. Cards show the starters (or, after that, the next three not done); "Show all" lists the rest.
+- A student can set their own exam date (footer, under Class) if their exams aren't with the class they picked; `state.examDate` replaces the class's `exam` date.
 - Two prompts per card, below the links: "Prompt for AI to tutor me" (one question, step by step, then a similar question) and "Prompt for AI to generate more questions".
 - Marks are one box: scored / out of.
 - The refs are rebuilt by a script from the sheet mapping and the catalogue (hub: `exam-prep/aisl-taught.md` says where).
