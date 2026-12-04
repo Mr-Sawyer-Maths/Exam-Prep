@@ -74,6 +74,15 @@ None of these changed the shape of saved data in a way that needs a version bump
 - Marks are one box: scored / out of.
 - The refs are rebuilt by a script from the sheet mapping and the catalogue (hub: `exam-prep/aisl-taught.md` says where).
 
+## Questions from your teacher: class sets (4 Dec 2026)
+
+- A set is one file, `sets/<class id>/<set id>.json`, listed in the class file under `sets` with `from` and `until` (about two weeks). Only students who picked that class see it (public repo, so hidden, not secret).
+- It shows in a "Questions from your teacher" box on Today, and at a direct link: `https://mr-sawyer-maths.github.io/exam-prep/ai-sl/#set=<set id>`. Opening it doesn't touch the student's session.
+- Set file: `{ id, title, class, mode: "prepare" | "assess", from, until, answersFrom (assess only), skills, intro, questions: [{ n, text, data: [{label, values}], table: [[row]], image: {src, alt, caption}, parts: [{label, text, marks, answer}] }] }`. `_x_` makes italics; `\n` a new line. Images sit next to the set file.
+- Prepare: a part's answers show once the student ticks the question done; then an optional marks box. Assess: the student ticks that they've handed in a photo of their working on Teams; answers show from `answersFrom`.
+- Each question has "Prompt for AI to tutor me on this question" (hints only while an assess set's answers are closed). Show my teacher lists each set's progress and marks.
+- Our own questions only (Matt's or Claude-made); never IB text.
+
 ## Making a change
 
 1. Edit the engine, a course or a class file.

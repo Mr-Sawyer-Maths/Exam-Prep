@@ -43,9 +43,20 @@ function boot() {
     var c = res[0], list = (res[1].classes || []).filter(function (k) { return k.course === c.id; });
     var base = kUrl ? new URL(kUrl, location.href).href : location.href;
     return Promise.all(list.map(function (k) {
-      return getJSON(new URL(k.file, base).href).then(function (d) { d.id = d.id || k.id; return d; }, function () { return null; });
+      return getJSON(new URL(k.file, base).href).then(function (d) { d.id = d.id || k.id; return loadSets(d, base); }, function () { return null; });
     })).then(function (ks) { start(c, ks.filter(Boolean)); });
   }).catch(function (e) { failed('The course file didn’t load (' + String(e.message || e) + ').'); });
+}
+// Class question sets: listed in the class file ("sets"), one file each in sets/<class id>/<set id>.json.
+// Only sets on the site today are fetched; a set that fails to load is skipped.
+function loadSets(k, base) {
+  var today = new Date(); today = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
+  var list = (k.sets || []).filter(function (x) { return x && x.id && (!x.from || x.from <= today) && (!x.until || today <= x.until); });
+  k.setData = {};
+  return Promise.all(list.map(function (x) {
+    var url = new URL('../sets/' + k.id + '/' + x.id + '.json', base).href;
+    return getJSON(url).then(function (d) { d.id = x.id; d.until = d.until || x.until; d._url = url; k.setData[x.id] = d; }, function () {});
+  })).then(function () { return k; });
 }
 function start(COURSE, CLASSES) {
 
@@ -88,10 +99,13 @@ var RECENT = COURSE.recent || null;
 // Engine version. Students' progress is kept in the browser under the course id, so a new file with the
 // same id picks up where the old one left off. When this changes, returning students see a short
 // "updated, your progress has carried over" note listing WHATS_NEW.
-var ENGINE_VERSION = '2026-12-03', VERSION_LABEL = '3 Dec 2026 (site)';
+var ENGINE_VERSION = '2026-12-04', VERSION_LABEL = '4 Dec 2026 (site)';
 var WHATS_NEW = COURSE.whatsNew || 'Your tracker now lives on a web page and knows your class: skills switch on as your class is taught them, and your test dates show. New: Ask my AI for practice questions, tick slips (like 3 s.f. or units), record your marks, and a clearer Show my teacher page.';
 var PAPERS = COURSE.papers || {};   // optional: { "<paper key>": { qp: url, ms: url } }, referenced by a ref's "paper" field
 var SK = {}; COURSE.skills.forEach(function (s) { SK[s.id] = s; });
+var SHEET = {};   // 'MAI 1.1' -> { label, url, sol }, for sheet questions' links
+COURSE.skills.forEach(function (s) { s.sheets.forEach(function (sh) { var m = /^(\S+ [\d.]+)/.exec(sh.label); if (m) SHEET[m[1]] = sh; }); });
+function sheetOf(r) { var m = r.kind === 'sheet' && /^(\S+ \d+\.\d+) Q(\d+)/.exec(r.id); return m ? { sh: SHEET[m[1]], key: m[1], q: m[2] } : null; }
 var TOPIC = {}; COURSE.topics.forEach(function (t) { TOPIC[t.id] = t; });
 var TIER = COURSE.tiers || { 1: 'Core', 2: 'Standard', 3: 'Extension' };
 var CORE = String(TIER[1] || 'Core').toLowerCase();   // e.g. "core" or "key", used in help text
@@ -469,6 +483,8 @@ function refLine(r) {
   return bits.join(', ');
 }
 function refLinks(r) {
+  var so = sheetOf(r);
+  if (so && so.sh) return '<div class="ref-links"><a href="' + esc(so.sh.url) + '" target="_blank" rel="noopener">Open the ' + esc(so.key) + ' sheet</a>' + (so.sh.sol ? ' · <a href="' + esc(so.sh.sol) + '" target="_blank" rel="noopener">Solutions</a>' : '') + '</div>';
   var p = r.paper && PAPERS[r.paper];
   var qp = r.url || (p && p.qp), ms = r.ms || (p && p.ms);
   if (!qp && !ms) return '';
@@ -507,7 +523,12 @@ function allRows() {
 function refItem(r, on, attr, dkey, extra) {
   return '<button type="button" class="ref" data-action="pick" ' + attr + ' data-ref="' + esc(r.id) + '" aria-pressed="' + on + '" data-key="' + dkey + '">' +
     '<span class="tick" aria-hidden="true"></span><span class="line1"><span class="code">' + esc(r.id) + '</span> <span class="meta">' + esc(refLine(r)) + '</span>' + (extra || '') + '</span>' +
-    (r.summary ? '<span class="sum">' + esc(r.summary) + '</span>' : '') + '</button>' + refLinks(r);
+    (refSum(r) ? '<span class="sum">' + esc(refSum(r)) + '</span>' : '') + '</button>' + refLinks(r);
+}
+function refSum(r) {
+  var so = sheetOf(r);
+  if (!so || !so.sh) return r.summary || '';
+  return 'Question ' + so.q + ' on the ' + so.sh.label + ' sheet' + (r.summary ? ' (' + r.summary.replace(/^[^,]+, (?=short|longer)/, '') + ')' : '');
 }
 function spreadTip() { return '<p class="spread">' + esc(TEXT.spreadTip) + '</p>'; }
 function pickerHTML(sk, sel, scope, key) {
@@ -627,9 +648,9 @@ function tutorPrompt(sk, it) {
     '- Then give me a similar question with new numbers and context, broken into parts that build up the same skills, for me to try on my own. Mark it when I share my working.'];
   return lines.join('\n') + (COURSE.aiExtra ? '\n' + COURSE.aiExtra : '');
 }
-function askAI(key, list, n, tutorItem) {
-  var text = tutorItem ? tutorPrompt(list[0], tutorItem) : aiPrompt(list, n);
-  ui.ai = { key: key, text: text, copied: false, tutor: !!tutorItem };
+function askAI(key, list, n, tutorItem, given) {
+  var text = given || (tutorItem ? tutorPrompt(list[0], tutorItem) : aiPrompt(list, n));
+  ui.ai = { key: key, text: text, copied: false, tutor: !!(tutorItem || given) };
   try {
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(text).then(function () { if (ui.ai && ui.ai.key === key) { ui.ai.copied = true; render(); } }, function () {});
@@ -654,7 +675,85 @@ function suggestAfter(id, it) {
 var ui = { view: state ? 'today' : 'setup', msg: '', confirmFinish: false, justDone: null, confirmRestore: null, confirmReset: false, showCopy: false, lastRated: null, filter: 'all', recTopic: '' };
 try { var v = window.sessionStorage.getItem(KEY + ':view'); if (v && state && /^(today|skills|record|teacher)$/.test(v)) ui.view = v; } catch (e) {}
 if (state && myClass()) { var news0 = applyClass(false); if (news0.length) ui.classNews = news0; }
-function go(view) { ui.view = view; ui.msg = ''; ui.logging = null; ui.logDraft = null; ui.afterLog = null; ui.confirmFinish = false; ui.showCopy = false; try { window.sessionStorage.setItem(KEY + ':view', view); } catch (e) {} render(); window.scrollTo(0, 0); }
+function readSetLink() { var m = /^#set=([\w-]+)/.exec(location.hash || ''); if (m) { ui.setId = m[1]; if (state) ui.view = 'set'; } }
+readSetLink();
+window.addEventListener('hashchange', function () { readSetLink(); render(); window.scrollTo(0, 0); });
+function go(view) { if (view !== 'set' && /^#set=/.test(location.hash)) { try { window.history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } ui.view = view; ui.msg = ''; ui.logging = null; ui.logDraft = null; ui.afterLog = null; ui.confirmFinish = false; ui.showCopy = false; try { window.sessionStorage.setItem(KEY + ':view', view); } catch (e) {} render(); window.scrollTo(0, 0); }
+
+/* ---------- Class question sets ---------- */
+function classSets() {
+  var k = myClass(); if (!k || !k.setData) return [];
+  return (k.sets || []).map(function (x) { return k.setData[x.id]; }).filter(Boolean);
+}
+function setRec(id) { state.sets = state.sets || {}; return (state.sets[id] = state.sets[id] || { q: {} }); }
+function setTotal(q) { return (q.parts || []).reduce(function (a, p) { return a + (+p.marks || 0); }, 0) || +q.marks || 0; }
+function setProgress(d) { var r = (state.sets || {})[d.id], n = (d.questions || []).filter(function (q) { return r && r.q[q.n] && r.q[q.n].done; }).length; return n; }
+function answersOpen(d) { return d.mode !== 'assess' || (d.answersFrom && todayISO() >= d.answersFrom); }
+function fmtText(t) {
+  return esc(t || '').replace(/_([^_\s][^_]*)_/g, '<i>$1</i>').replace(/\n/g, '<br>');
+}
+function untilText(d) { return d.until ? 'On the site until ' + new Date(d.until + 'T00:00:00').toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' }) : ''; }
+function setsBox() {
+  var list = classSets(); if (!list.length) return '';
+  return '<div class="coming sets"><h3>Questions from your teacher</h3><ul>' + list.map(function (d) {
+    var nq = (d.questions || []).length, done = setProgress(d);
+    return '<li><a href="#set=' + esc(d.id) + '"><b>' + esc(d.title) + '</b></a> <span class="note">' + plural(nq, 'question') + (done ? ', ' + done + ' done' : '') + '. ' + esc(untilText(d)) + '.</span></li>';
+  }).join('') + '</ul><p class="note">These don’t change your session: come back to it any time.</p></div>';
+}
+function setQuestionHTML(d, q) {
+  var r = setRec(d.id).q[q.n] || {}, open = answersOpen(d), tot = setTotal(q), id = esc(d.id), show = open && (r.done || d.mode === 'assess');
+  var h = '<section class="setq" aria-labelledby="sq-' + esc(q.n) + '"><h3 id="sq-' + esc(q.n) + '">Question ' + esc(q.n) + (tot ? ' <span class="note">(' + tot + ' marks)</span>' : '') + '</h3>';
+  if (q.text) h += '<p>' + fmtText(q.text) + '</p>';
+  (q.data || []).forEach(function (x) { h += '<p class="setdata">' + (x.label ? '<b>' + fmtText(x.label) + '</b><br>' : '') + fmtText(x.values) + '</p>'; });
+  if (q.table) h += '<div class="tablewrap"><table class="settable"><tbody>' + q.table.map(function (row) { return '<tr>' + row.map(function (c, i) { return i === 0 ? '<th scope="row">' + fmtText(String(c)) + '</th>' : '<td>' + fmtText(String(c)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+  if (q.image) h += '<figure class="setimg"><img src="' + esc(new URL(q.image.src, d._url || location.href).href) + '" alt="' + esc(q.image.alt || '') + '" loading="lazy">' + (q.image.caption ? '<figcaption>' + fmtText(q.image.caption) + '</figcaption>' : '') + '</figure>';
+  h += '<ol class="parts">' + (q.parts || []).map(function (p) {
+    return '<li><span class="plabel">' + esc(p.label) + '</span><span class="ptext">' + fmtText(p.text) + (p.marks ? ' <span class="pm">[' + p.marks + ']</span>' : '') + '</span>' +
+      (show && p.answer ? '<div class="ans"><b>Answer</b> ' + fmtText(p.answer) + '</div>' : '') + '</li>';
+  }).join('') + '</ol>';
+  if (d.mode === 'assess') {
+    h += '<p><button type="button" class="ref slim" data-action="setdone" data-set="' + id + '" data-q="' + esc(q.n) + '" aria-pressed="' + !!r.done + '"><span class="tick" aria-hidden="true"></span> I’ve handed in a photo of my working for question ' + esc(q.n) + '</button></p>' +
+      (open ? '' : '<p class="note">Answers come later' + (d.answersFrom ? ', from ' + esc(fmtShort(d.answersFrom)) : '') + '.</p>');
+  } else {
+    h += '<p><button type="button" class="ref slim" data-action="setdone" data-set="' + id + '" data-q="' + esc(q.n) + '" aria-pressed="' + !!r.done + '"><span class="tick" aria-hidden="true"></span> I’ve done question ' + esc(q.n) + ': show me the answers</button></p>';
+  }
+  if (r.done && tot) h += '<div class="mk"><span>My marks</span><span class="frac"><input type="number" min="0" max="' + tot + '" inputmode="numeric" aria-label="Marks scored" value="' + (isNum(r.mk) ? esc(r.mk) : '') + '" data-action="setmark" data-set="' + id + '" data-q="' + esc(q.n) + '" data-key="sm-' + id + '-' + esc(q.n) + '"><span aria-hidden="true">/</span><b>' + tot + '</b></span> <span class="note">optional</span></div>';
+  h += '<p class="ai-line"><button type="button" class="btn quiet inline" data-action="set-tutor" data-set="' + id + '" data-q="' + esc(q.n) + '" data-key="st-' + id + '-' + esc(q.n) + '">Prompt for AI to tutor me on this question</button></p>' + aiBox('set-' + q.n);
+  return h + '</section>';
+}
+function setTutorPrompt(d, q) {
+  var lines = ['I’m a student studying ' + (COURSE.aiCourse || COURSE.title) + '. Please tutor me on this question from my teacher.', '', 'Question ' + q.n + (setTotal(q) ? ' (' + setTotal(q) + ' marks)' : '') + ':'];
+  if (q.text) lines.push(q.text.replace(/_/g, ''));
+  (q.data || []).forEach(function (x) { lines.push((x.label ? x.label + ' ' : '') + x.values); });
+  if (q.table) q.table.forEach(function (row) { lines.push(row.join(' | ').replace(/_/g, '')); });
+  if (q.image) lines.push('(There is a graph: ' + (q.image.alt || 'see the question') + ' I’ll add a photo of it.)');
+  (q.parts || []).forEach(function (p) { lines.push(p.label + ' ' + p.text.replace(/_/g, '') + (p.marks ? ' [' + p.marks + ']' : '')); });
+  lines.push('', 'How to tutor me:',
+    '- First ask me to show what I’ve tried, or where I got stuck. Don’t solve it for me.',
+    '- If I’ve made a mistake, find the misconception behind it and ask me a short question that shows me the problem.',
+    '- Break each part into small steps, one at a time. Give a hint for the next step, wait for my answer, and check it before moving on.',
+    '- Use the exam’s language and accuracy (for example, 3 significant figures) and say what earns the marks.',
+    '- When I’ve finished, ask me to explain the method back in a sentence, then give me a similar question with new numbers to try on my own.');
+  if (d.mode === 'assess' && !answersOpen(d)) lines.push('- This question is for assessment: don’t give me the final answers, only hints.');
+  return lines.join('\n') + (COURSE.aiExtra ? '\n' + COURSE.aiExtra : '');
+}
+function viewSet() {
+  var k = myClass(), d = k && k.setData && k.setData[ui.setId];
+  var back = '<p><button type="button" class="btn quiet" data-action="go" data-view="today">← Back to Today</button></p>';
+  if (!d) {
+    var owner = CLASSES.filter(function (c) { return (c.sets || []).some(function (x) { return x.id === ui.setId; }); })[0];
+    var why = owner && owner !== k ? 'This set is for ' + esc(owner.name || owner.id) + '. If that’s your class, choose it under “Class” at the bottom of the page.'
+      : owner ? 'This set isn’t on the site at the moment.' : 'This set isn’t on the site any more, or the link is wrong.';
+    return '<div class="start">' + back + '<h2>Questions from your teacher</h2><p>' + why + '</p></div>';
+  }
+  var nq = (d.questions || []).length, done = setProgress(d);
+  var how = d.mode === 'assess'
+    ? 'This set is to check how you’re going. Do it on paper, photograph your working and hand it in on Teams, then tick each question. Answers come later.'
+    : 'Do each question on paper first. When you tick a question, its answers show so you can mark your work.';
+  return '<div class="setview">' + back + '<h2>' + esc(d.title) + '</h2><p class="note">' + esc(untilText(d)) + '. ' + done + ' of ' + plural(nq, 'question') + ' done. Your session isn’t affected.</p>' +
+    (d.intro ? '<p>' + fmtText(d.intro) + '</p>' : '') + '<p>' + how + '</p>' +
+    (d.questions || []).map(function (q) { return setQuestionHTML(d, q); }).join('') + back + '</div>';
+}
 
 /* ---------- Views ---------- */
 function header() {
@@ -749,7 +848,7 @@ function viewStart() {
     html += '<h2>Ready for session ' + n + '</h2><p>Your last ' + (last.extra ? 'practice' : 'session') + ' was ' + relDay(last.at) + ' (' + fmtDay(last.at) + ').' + dueSummary() + '</p>';
   }
   if (!active().length) html += '<p><b>Every skill is switched off.</b> Go to <button type="button" class="btn quiet" data-action="go" data-view="skills">All skills</button> and switch on the topics you’ve been taught.</p>';
-  html += '<button type="button" class="btn primary" data-action="start"' + (active().length ? '' : ' disabled') + '>Start session ' + n + '</button>' + comingUp() + recentBox() + '<p class="status" role="status">' + esc(ui.msg) + '</p></div>' + howItWorks();
+  html += '<button type="button" class="btn primary" data-action="start"' + (active().length ? '' : ' disabled') + '>Start session ' + n + '</button>' + setsBox() + comingUp() + recentBox() + '<p class="status" role="status">' + esc(ui.msg) + '</p></div>' + howItWorks();
   return html;
 }
 function dueSummary() {
@@ -881,13 +980,22 @@ function glanceHTML() {
     '<aside class="panel slip-panel"><h3>Slip reminders</h3><p>Slips I ticked ' + esc(windowText()) + '.</p>' + (slips.length ? '<ul class="plain">' + slips.map(function (x) { return '<li><b>' + esc(x.short) + '</b> ×' + x.n + '</li>'; }).join('') + '</ul>' : '<p class="empty">None ticked.</p>') + '</aside></div>';
 }
 
+function teacherSets() {
+  var k = myClass(), list = classSets(), rec = state.sets || {};
+  if (!list.length) return '';
+  return '<div class="t-sets"><h3>Questions from your teacher</h3><ul>' + list.map(function (d) {
+    var r = rec[d.id] || { q: {} };
+    var bits = (d.questions || []).map(function (q) { var x = r.q[q.n]; return 'Q' + q.n + ': ' + (x && x.done ? (d.mode === 'assess' ? 'handed in' : 'done') + (isNum(x.mk) ? ', ' + x.mk + '/' + setTotal(q) : '') : 'not yet'); });
+    return '<li><b>' + esc(d.title) + '</b>: ' + esc(bits.join('; ')) + '</li>';
+  }).join('') + '</ul></div>';
+}
 function viewTeacher() {
   var log = sessionsOnly(), name = esc(state.name), extras = state.log.filter(function (l) { return l.extra && daysAgo(l.at) < 14; }).length;
   var last = log[log.length - 1];
   var recent = log.filter(function (l) { return daysAgo(l.at) < 14; }).length;
   var practised = COURSE.skills.filter(function (s) { return S(s.id).n; }).length;
   var taught = active().length;
-  var html = '<div class="t-head"><h2>' + name + '’s practice record</h2></div>' + glanceHTML() + '<h3 class="detail-h">The detail</h3>';
+  var html = '<div class="t-head"><h2>' + name + '’s practice record</h2></div>' + glanceHTML() + teacherSets() + '<h3 class="detail-h">The detail</h3>';
   if (!log.length) {
     html += '<p class="t-lede">No sessions finished yet.' + (state.current ? ' Session 1 is in progress.' : '') + '</p>';
   } else {
@@ -1045,7 +1153,7 @@ function restoreConfirm() {
 
 function render() {
   var keep = document.activeElement && document.activeElement.getAttribute('data-key');
-  var body = ui.view === 'setup' || !state ? viewSetup() : ui.view === 'skills' ? viewSkills() : ui.view === 'record' ? viewRecord() : ui.view === 'teacher' ? viewTeacher() : viewToday();
+  var body = ui.view === 'setup' || !state ? viewSetup() : ui.view === 'set' ? viewSet() : ui.view === 'skills' ? viewSkills() : ui.view === 'record' ? viewRecord() : ui.view === 'teacher' ? viewTeacher() : viewToday();
   document.getElementById('app').innerHTML = header() + '<main>' + body + '</main>' + footer();
   if (ui.focusKey) { keep = null; var f = document.querySelector('[data-key="' + ui.focusKey + '"]'); ui.focusKey = null; if (f) { f.focus({ preventScroll: true }); f.scrollIntoView({ block: 'nearest' }); } }
   if (keep) { var el = document.querySelector('[data-key="' + keep + '"]'); if (el) el.focus(); }
@@ -1155,6 +1263,9 @@ document.addEventListener('click', function (e) {
     case 'allqs': var qk = b.getAttribute('data-q'); ui.allQs = ui.allQs || {}; ui.allQs[qk] = !ui.allQs[qk]; break;
     case 'ai-close': ui.ai = null; break;
     case 'pickexam': ui.pickExam = true; break;
+    case 'setdone': var sr = setRec(b.getAttribute('data-set')), sqn = b.getAttribute('data-q'); var sx = sr.q[sqn] = sr.q[sqn] || {}; if (sx.done) delete sx.done; else sx.done = nowISO(); save(); break;
+    case 'set-tutor': var sk0 = myClass(), sd = sk0 && sk0.setData && sk0.setData[b.getAttribute('data-set')]; var sq = sd && (sd.questions || []).filter(function (q) { return String(q.n) === b.getAttribute('data-q'); })[0];
+      if (sq) { askAI('set-' + sq.n, [], 0, null, setTutorPrompt(sd, sq)); ui.focusKey = 'ai-text'; } break;
     case 'exam-cancel': ui.pickExam = false; break;
     case 'exam-reset': delete state.examDate; ui.pickExam = false; save(); break;
     case 'since-clear': delete state.teacherSince; save(); break;
@@ -1193,6 +1304,11 @@ document.addEventListener('change', function (e) {
 // Typing in the "something else" boxes saves without redrawing the page, so the cursor stays put.
 document.addEventListener('input', function (e) {
   var t = e.target, act = t.getAttribute('data-action');
+  if (act === 'setmark') {
+    var sr = setRec(t.getAttribute('data-set')), x = sr.q[t.getAttribute('data-q')] = sr.q[t.getAttribute('data-q')] || {};
+    if (t.value === '') delete x.mk; else x.mk = Math.max(0, Math.min(999, Math.round(+t.value * 2) / 2));
+    save(); return;
+  }
   if (act !== 'otherfield' && act !== 'mark') return;
   var sc = t.getAttribute('data-scope'), k = t.getAttribute('data-k'), sel = getSel(sc, k), f = t.getAttribute('data-f');
   if (!sel) return;
@@ -1237,7 +1353,7 @@ document.addEventListener('submit', function (e) {
   var nm = f.elements.nm.value.trim(); if (!nm) return;
   state = newState(nm);
   if (f.elements.cl) setClass(f.elements.cl.value === 'none' ? '' : f.elements.cl.value);
-  save(); ui.view = 'today'; ui.msg = ''; render();
+  save(); ui.view = ui.setId ? 'set' : 'today'; ui.msg = ''; render();
 });
 
 /* Hook for testing in the browser console. */

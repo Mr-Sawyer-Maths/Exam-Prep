@@ -332,3 +332,22 @@ form.banner.classform p { margin: 0 0 8px; }
 .qprog { font-size: 0.85rem; color: var(--ink-2); margin: 0 0 4px; }
 .ai-line { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .ref .starter { font-size: 0.75rem; font-weight: 700; color: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; padding: 0 6px; margin-left: 6px; vertical-align: 1px; }
+
+/* 4 Dec 2026: questions from your teacher (class sets) */
+.sets a { font-weight: 700; }
+.setview h2 { margin-bottom: 4px; }
+.setq { border: 1.5px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 14px 0; background: var(--card); }
+.setq h3 { margin: 0 0 6px; }
+.setdata { font-variant-numeric: tabular-nums; }
+.tablewrap { overflow-x: auto; }
+.settable { border-collapse: collapse; margin: 6px 0; font-variant-numeric: tabular-nums; }
+.settable th, .settable td { border: 1px solid var(--line); padding: 4px 8px; text-align: center; }
+.settable th { text-align: left; font-weight: 600; }
+.setimg { margin: 8px 0; }
+.setimg img { max-width: 100%; height: auto; border-radius: 4px; background: #fff; }
+.parts { list-style: none; padding: 0; margin: 8px 0; }
+.parts li { display: grid; grid-template-columns: 1.6em 1fr; gap: 2px 6px; margin: 8px 0; }
+.parts .pm { font-weight: 700; white-space: nowrap; }
+.parts .ans { grid-column: 2; border-left: 3px solid var(--pen); padding: 4px 8px; background: var(--paper, transparent); font-size: 0.95rem; }
+.ref.slim { width: auto; display: inline-flex; gap: 8px; align-items: center; }
+.t-sets { margin: 12px 0; }

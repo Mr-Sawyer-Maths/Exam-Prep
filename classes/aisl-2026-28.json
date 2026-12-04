@@ -38,5 +38,13 @@
    "kind": "exam",
    "label": "IB exams (May 2028)"
   }
+ ],
+ "sets": [
+  {
+   "id": "stats-exam-style-1",
+   "title": "Statistics: two exam-style questions",
+   "from": "2026-12-04",
+   "until": "2026-12-20"
+  }
  ]
 }

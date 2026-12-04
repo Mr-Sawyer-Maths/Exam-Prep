@@ -1,0 +1,54 @@
+{
+ "id": "stats-exam-style-1",
+ "title": "Statistics: two exam-style questions",
+ "class": "aisl-2026-28",
+ "mode": "prepare",
+ "from": "2026-12-04",
+ "until": "2026-12-20",
+ "skills": ["sta-measures", "sta-graphs"],
+ "intro": "Two exam-style questions from our statistics lessons: box plots and outliers, then grouped data, standard deviation and cumulative frequency. Use your GDC.",
+ "questions": [
+  {
+   "n": 1,
+   "text": "Two Year 12 classes did an online reaction-time test. Their times, in milliseconds, were:",
+   "data": [
+    {"label": "Class P", "values": "245, 262, 270, 281, 288, 290, 295, 301, 310, 318, 326, 412"},
+    {"label": "Class Q", "values": "228, 236, 240, 251, 255, 259, 263, 266, 270, 274, 281, 290"}
+   ],
+   "parts": [
+    {"label": "a", "text": "For class P, find the median and the interquartile range.", "marks": 3,
+     "answer": "Median = 292.5 ms\nQ₁ = 275.5, Q₃ = 314, so IQR = 38.5 ms"},
+    {"label": "b", "text": "Show that class P contains exactly one outlier.", "marks": 3,
+     "answer": "Upper fence = Q₃ + 1.5 × IQR = 314 + 57.75 = 371.75, and 412 > 371.75, so 412 is an outlier.\nLower fence = 275.5 − 57.75 = 217.75; the smallest value, 245, is above it, and the next largest value, 326, is below the upper fence. So there is exactly one outlier."},
+    {"label": "c", "text": "Draw parallel box plots for the two classes.", "marks": 4,
+     "answer": "Class P: whiskers 245 to 326, box 275.5 to 314, median 292.5, and 412 marked as an outlier (a cross).\nClass Q: whiskers 228 to 290, box 245.5 to 272, median 261 (no outliers: the fences are 205.75 and 311.75).\nBoth on one labelled scale (time in ms)."},
+    {"label": "d", "text": "Compare the reaction times of the two classes.", "marks": 2,
+     "answer": "Class Q's median (261 ms) is lower than class P's (292.5 ms), so class Q generally reacted faster.\nClass Q's IQR (26.5 ms) is smaller than class P's (38.5 ms), so class Q's times are more consistent."},
+    {"label": "e", "text": "The student who took 412 ms was distracted during the test. Should this value be removed? Describe its effect on the mean and on the median of class P.", "marks": 3,
+     "answer": "Yes: it isn't a genuine reaction time, so it's reasonable to remove it.\nThe mean falls from 299.8 ms (3598 ÷ 12) to 289.6 ms (3186 ÷ 11), a large change.\nThe median only falls from 292.5 ms to 290 ms: the median is barely affected by an outlier."}
+   ]
+  },
+  {
+   "n": 2,
+   "text": "The waiting times of 110 patients at a clinic were recorded.",
+   "table": [
+    ["Time (min)", "0–10", "10–20", "20–30", "30–40", "40–50", "50–60"],
+    ["Frequency", "8", "22", "35", "25", "12", "8"],
+    ["Cumulative frequency", "8", "30", "_p_", "90", "_q_", "110"]
+   ],
+   "image": {"src": "clinic-cf-graph.png", "alt": "Cumulative frequency graph for the first clinic: a smooth S-shaped curve through (0, 0), (10, 8), (20, 30), (30, 65), (40, 90), (50, 102) and (60, 110), with time in minutes from 0 to 60 across and cumulative frequency from 0 to 120 up.", "caption": "The cumulative frequency graph for the first clinic."},
+   "parts": [
+    {"label": "a", "text": "Write down the values of _p_ and _q_.", "marks": 2,
+     "answer": "_p_ = 8 + 22 + 35 = 65\n_q_ = 90 + 12 = 102"},
+    {"label": "b", "text": "Find estimates of the mean and standard deviation.", "marks": 3,
+     "answer": "Use the midpoints 5, 15, 25, 35, 45, 55 with the frequencies (GDC, one-variable statistics).\nMean ≈ 28.2 min (3100 ÷ 110 = 28.18…)\nStandard deviation ≈ 13.1 min (σ = 13.07…)"},
+    {"label": "c", "text": "A second clinic has mean 31 min and standard deviation 6 min. Compare the two clinics.", "marks": 2,
+     "answer": "The second clinic's mean is higher (31 > 28.2), so patients there wait longer on average.\nIts standard deviation is lower (6 < 13.1), so its waiting times are more consistent."},
+    {"label": "d", "text": "Use the graph to estimate the median and the interquartile range.", "marks": 3,
+     "answer": "Median: read across at 55 (half of 110): about 27 min.\nQ₁ at 27.5: about 19 min; Q₃ at 82.5: about 37 min.\nIQR ≈ 37 − 19 = 18 min (answers from 16 to 20 are fine if your readings are clear)."},
+    {"label": "e", "text": "Estimate the number of patients who waited more than 45 minutes.", "marks": 2,
+     "answer": "Read up from 45 min: about 97 patients waited 45 minutes or less.\n110 − 97 ≈ 13 patients (12 to 15 is fine)."}
+   ]
+  }
+ ]
+}
